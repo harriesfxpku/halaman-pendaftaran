@@ -1,1 +1,0 @@
-# simpati-pendaftaran
