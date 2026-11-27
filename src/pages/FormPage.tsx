@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { Icon } from '../components/Icon'
+import { InfoPanel } from '../components/InfoPanel'
 import { PhotoUploadField } from '../components/PhotoUploadField'
 import { SignatureCanvas, SignatureCanvasHandle } from '../components/SignatureCanvas'
 import {
@@ -495,24 +496,18 @@ export function FormPage({ onBack }: FormPageProps) {
   }
 
   return (
-    <div className="relative min-h-screen bg-[#101820] font-sans text-[#dedee3] selection:bg-[#367699]">
-      {/* ── Background subtle gradient ── */}
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -left-32 top-10 h-[500px] w-[500px] rounded-full bg-[#0078d4]/8 blur-3xl" />
-        <div className="absolute right-0 top-1/2 h-[450px] w-[450px] rounded-full bg-[#60d5e8]/6 blur-3xl" />
-      </div>
-
+    <div className="min-h-screen bg-[#3a080c] font-sans text-[#f8f4ec] selection:bg-[#d4af37] selection:text-[#3a080c]">
       {/* ── Sticky Header ── */}
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[#35414f] bg-[#181f28]/90 px-4 py-3.5 backdrop-blur-md sm:px-8">
+      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[#d4af37]/25 bg-[#240407]/95 px-4 py-3 backdrop-blur-md sm:px-8">
         <div className="flex items-center gap-3">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#29485f]/50 bg-[#153a57] text-[#66bfff]">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#d4af37]/50 bg-[#3a080c] text-[#d4af37]">
             <Icon name="shield" className="!h-5 !w-5" />
           </span>
           <div>
             <div className="text-sm font-bold tracking-[.08em] text-white">
-              IP 555<span className="ml-0.5 text-[#66bfff]">.</span>
+              IP 555<span className="ml-0.5 text-[#d4af37]">.</span>
             </div>
-            <div className="text-[9px] tracking-[.2em] text-[#b6b7bf]">PENDAFTARAN PENGURUS</div>
+            <div className="text-[9px] tracking-[.2em] text-[#f0d77a]/80">PENDAFTARAN PENGURUS</div>
           </div>
         </div>
 
@@ -520,778 +515,810 @@ export function FormPage({ onBack }: FormPageProps) {
         <button
           type="button"
           onClick={onBack}
-          className="flex min-h-10 items-center gap-2 rounded-lg border border-[#35414f] bg-[#222428] px-4 text-xs font-semibold text-[#dedee3] transition hover:border-[#29485f] hover:bg-white/5 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#66bfff]"
+          className="flex min-h-10 items-center gap-2 rounded-lg border border-[#d4af37]/40 bg-[#3a080c] px-4 text-xs font-semibold text-[#f0d77a] transition hover:border-[#d4af37] hover:bg-[#541016] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4af37]"
           aria-label="Keluar dan kembali ke halaman utama"
         >
-          <Icon name="arrow" className="!h-3.5 !w-3.5 rotate-180 text-[#a5a7b0]" />
+          <Icon name="arrow" className="!h-3.5 !w-3.5 rotate-180 text-[#d4af37]" />
           <span>KELUAR</span>
         </button>
       </header>
 
-      {/* ── Main Content Container ── */}
-      <main className="relative z-10 mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
-        {/* Banner konfigurasi Supabase jika belum lengkap */}
-        {!isSupabaseConfigured && (
-          <div className="mb-6 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-200">
-            <div className="flex items-start gap-2.5">
-              <Icon name="info" className="mt-0.5 shrink-0 !h-4 !w-4 text-amber-400" />
-              <div>
-                <p className="font-semibold text-amber-100">Koneksi Supabase Belum Dikonfigurasi Lengkap</p>
-                <p className="mt-1 leading-5 text-amber-200/90">
-                  Variabel <code className="font-mono text-amber-300">VITE_SUPABASE_URL</code> dan{' '}
-                  <code className="font-mono text-amber-300">VITE_SUPABASE_ANON_KEY</code> di file{' '}
-                  <code className="font-mono text-amber-300">.env.local</code> belum diisi dengan kredensial aktif.
-                  Dropdown wilayah dan pengiriman data akan menggunakan mode proteksi aman.
+      {/* ── Split-Screen (PC) / Stacked Layout (Mobile) ── */}
+      <div className="mx-auto flex w-full max-w-[1440px] flex-col lg:flex-row lg:items-start">
+        {/* Panel Kiri / Atas: Visual & Informasi Organisasi */}
+        <aside className="w-full shrink-0 border-b border-[#d4af37]/25 bg-[#3a080c] lg:sticky lg:top-[61px] lg:max-h-[calc(100vh-61px)] lg:w-[44%] lg:overflow-y-auto lg:border-b-0 lg:border-r lg:border-[#d4af37]/25 xl:w-[42%]">
+          <InfoPanel compact />
+        </aside>
+
+        {/* Panel Kanan / Bawah: Area Formulir Pendaftaran */}
+        <main className="w-full flex-1 bg-[#240407]/60 px-4 py-6 pb-16 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
+          <div className="mx-auto max-w-2xl">
+            {/* Banner konfigurasi Supabase jika belum lengkap */}
+            {!isSupabaseConfigured && (
+              <div className="mb-6 rounded-xl border border-amber-400/40 bg-amber-950/60 p-4 text-xs text-amber-100">
+                <div className="flex items-start gap-2.5">
+                  <Icon name="info" className="mt-0.5 shrink-0 !h-4 !w-4 text-amber-300" />
+                  <div>
+                    <p className="font-semibold text-amber-50">Koneksi Supabase Belum Dikonfigurasi Lengkap</p>
+                    <p className="mt-1 leading-5 text-amber-100/85">
+                      Variabel <code className="font-mono text-amber-200">VITE_SUPABASE_URL</code> dan{' '}
+                      <code className="font-mono text-amber-200">VITE_SUPABASE_ANON_KEY</code> di file{' '}
+                      <code className="font-mono text-amber-200">.env.local</code> belum diisi dengan kredensial aktif.
+                      Dropdown wilayah dan pengiriman data akan menggunakan mode proteksi aman.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Header Formulir */}
+            <div className="mb-6 text-center sm:mb-8">
+              <div className="mb-2.5 inline-flex items-center gap-2 rounded-full border border-[#d4af37]/40 bg-[#3a080c] px-4 py-1 text-xs font-medium text-[#f0d77a]">
+                <Icon name="file" className="!h-3.5 !w-3.5 text-[#d4af37]" />
+                Pendaftaran Mandiri · Terbuka untuk Umum
+              </div>
+              <h1 className="text-xl font-extrabold uppercase tracking-tight text-white sm:text-2xl">
+                FORMULIR PERMOHONAN PENGURUS
+              </h1>
+              <p className="mt-1 text-sm font-semibold tracking-wide text-[#d4af37] sm:text-base">
+                IKATAN PERSAUDARAAN LIMA LIMA LIMA
+              </p>
+              <p className="mt-1.5 text-xs leading-relaxed text-[#e8dcc6]/85 sm:text-sm">
+                Silakan lengkapi formulir pendaftaran calon pengurus berikut dengan data yang sah dan akurat.
+              </p>
+            </div>
+
+            {/* Modal Sukses */}
+            {submitSuccess ? (
+              <div className="rounded-2xl border border-[#d4af37]/50 bg-white p-6 text-center text-slate-800 shadow-2xl sm:p-10">
+                <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full border-2 border-[#d4af37] bg-[#3a080c] text-[#d4af37]">
+                  <Icon name="check" className="!h-8 !w-8" />
+                </div>
+                <h2 className="text-xl font-bold text-[#3a080c] sm:text-2xl">
+                  Berkas Pendaftaran Berhasil Dikirim!
+                </h2>
+                <p className="mt-2 text-sm leading-6 text-slate-600">
+                  Terima kasih atas permohonan pendaftaran Anda sebagai pengurus{' '}
+                  <span className="font-semibold text-[#3a080c]">Ikatan Persaudaraan Lima Lima Lima</span>.
                 </p>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Header Formulir */}
-        <div className="mb-8 text-center sm:mb-10">
-          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#29485f] bg-[#192d40] px-4 py-1.5 text-xs font-medium text-[#73c7f2]">
-            <Icon name="file" className="!h-3.5 !w-3.5" />
-            Pendaftaran Mandiri · Terbuka untuk Umum
-          </div>
-          <h1 className="text-xl font-bold uppercase tracking-tight text-[#f7f6f8] sm:text-2xl md:text-3xl">
-            FORMULIR PERMOHONAN PENGURUS
-          </h1>
-          <p className="mt-1.5 text-base font-semibold tracking-wide text-[#66bfff] sm:text-lg">
-            IKATAN PERSAUDARAAN LIMA LIMA LIMA
-          </p>
-          <p className="mt-2 text-xs leading-6 text-[#a5a7b0] sm:text-sm">
-            Silakan lengkapi formulir pendaftaran calon pengurus berikut dengan data yang sah dan akurat.
-          </p>
-        </div>
-
-        {/* Modal Sukses */}
-        {submitSuccess ? (
-          <div className="rounded-2xl border border-[#29485f] bg-[#181f28] p-6 text-center sm:p-10 shadow-2xl">
-            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full border border-[#60d5e8]/40 bg-[#153a57] text-[#60d5e8]">
-              <Icon name="check" className="!h-8 !w-8" />
-            </div>
-            <h2 className="text-xl font-bold text-white sm:text-2xl">Berkas Pendaftaran Berhasil Dikirim!</h2>
-            <p className="mt-2 text-sm leading-6 text-[#c0ccd8]">
-              Terima kasih atas permohonan pendaftaran Anda sebagai pengurus{' '}
-              <span className="font-semibold text-white">Ikatan Persaudaraan Lima Lima Lima</span>.
-            </p>
-            <div className="mx-auto mt-6 max-w-md rounded-xl border border-[#35414f] bg-[#222428] p-4 text-left text-xs text-[#a5a7b0] space-y-2">
-              <p className="flex justify-between border-b border-[#35414f] pb-2">
-                <span>Nama Pemohon:</span>
-                <span className="font-semibold text-white">{values.nama_lengkap}</span>
-              </p>
-              <p className="flex justify-between border-b border-[#35414f] pb-2">
-                <span>NIK:</span>
-                <span className="font-mono text-white">{values.nik}</span>
-              </p>
-              <p className="flex justify-between border-b border-[#35414f] pb-2">
-                <span>Tingkat Kepengurusan:</span>
-                <span className="font-semibold text-[#66bfff]">{values.tingkat_pengurus}</span>
-              </p>
-              <p className="flex justify-between">
-                <span>Status Proses:</span>
-                <span className="text-[#60d5e8]">Menunggu Tinjauan Verifikator</span>
-              </p>
-            </div>
-            <p className="mt-6 text-xs text-[#808492]">
-              Tim kepengurusan akan meninjau berkas identitas dan kesediaan Anda. Pastikan nomor HP aktif.
-            </p>
-            <div className="mt-8 flex justify-center gap-4">
-              <button
-                type="button"
-                onClick={onBack}
-                className="flex min-h-12 items-center gap-2 rounded-xl border border-[#1685d4] bg-[#0078d4] px-6 text-sm font-bold text-white transition hover:bg-[#1685d4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#66bfff]"
-              >
-                <Icon name="arrow" className="!h-4 !w-4 rotate-180" />
-                Kembali ke Beranda
-              </button>
-            </div>
-          </div>
-        ) : (
-          <form onSubmit={handleSubmit} noValidate className="space-y-8">
-            {/* ── BAGIAN 1: IDENTITAS PEMOHON ── */}
-            <section
-              id="field-nama_lengkap"
-              className="rounded-2xl border border-[#35414f] bg-[#181f28] p-5 sm:p-7 shadow-lg"
-              aria-labelledby="section-1-heading"
-            >
-              <div className="mb-5 flex items-center gap-3 border-b border-[#35414f] pb-4">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#20384c] text-xs font-bold text-[#66bfff]">
-                  1
-                </span>
-                <div>
-                  <h2 id="section-1-heading" className="text-base font-semibold text-[#f7f6f8]">
-                    Identitas Pemohon
-                  </h2>
-                  <p className="text-xs text-[#a5a7b0]">Data diri wajib sesuai kartu tanda penduduk (e-KTP)</p>
-                </div>
-              </div>
-
-              <div className="space-y-4">
-                {/* Nama Lengkap */}
-                <div>
-                  <label htmlFor="input-nama_lengkap" className="block text-xs font-medium text-[#f0f0f2]">
-                    Nama Lengkap <span className="text-[#60d5e8]">*</span>
-                  </label>
-                  <input
-                    id="input-nama_lengkap"
-                    name="nama_lengkap"
-                    type="text"
-                    value={values.nama_lengkap}
-                    onChange={handleInputChange}
-                    placeholder="Masukkan nama lengkap sesuai KTP"
-                    className={`mt-1.5 min-h-11 w-full rounded-lg border bg-[#222428] px-3.5 text-sm text-[#dedee3] placeholder:text-[#6e7280] focus:border-[#66bfff] focus:outline-none focus:ring-1 focus:ring-[#66bfff] ${
-                      errors.nama_lengkap ? 'border-red-500/70' : 'border-[#35414f]'
-                    }`}
-                  />
-                  {errors.nama_lengkap && (
-                    <p className="mt-1 text-xs text-red-400">{errors.nama_lengkap}</p>
-                  )}
-                </div>
-
-                {/* Nomor NIK */}
-                <div id="field-nik">
-                  <label htmlFor="input-nik" className="block text-xs font-medium text-[#f0f0f2]">
-                    Nomor Induk Kependudukan (NIK) <span className="text-[#60d5e8]">*</span>
-                  </label>
-                  <div className="relative mt-1.5">
-                    <input
-                      id="input-nik"
-                      name="nik"
-                      type="text"
-                      inputMode="numeric"
-                      maxLength={16}
-                      value={values.nik}
-                      onChange={handleInputChange}
-                      placeholder="16 digit nomor NIK sesuai KTP"
-                      className={`min-h-11 w-full rounded-lg border bg-[#222428] px-3.5 pr-16 font-mono text-sm tracking-wider text-[#dedee3] placeholder:tracking-normal placeholder:text-[#6e7280] focus:border-[#66bfff] focus:outline-none focus:ring-1 focus:ring-[#66bfff] ${
-                        errors.nik ? 'border-red-500/70' : 'border-[#35414f]'
-                      }`}
-                    />
-                    <span className="absolute right-3 top-3 text-[11px] font-mono text-[#808492]">
-                      {values.nik.length}/16
-                    </span>
-                  </div>
-                  {errors.nik ? (
-                    <p className="mt-1 text-xs text-red-400">{errors.nik}</p>
-                  ) : (
-                    <p className="mt-1 text-[11px] text-[#808492]">Wajib 16 digit angka resmi KTP.</p>
-                  )}
-                </div>
-
-                {/* Alamat Domisili */}
-                <div id="field-alamat">
-                  <label htmlFor="input-alamat" className="block text-xs font-medium text-[#f0f0f2]">
-                    Alamat Domisili Lengkap <span className="text-[#60d5e8]">*</span>
-                  </label>
-                  <textarea
-                    id="input-alamat"
-                    name="alamat"
-                    rows={3}
-                    value={values.alamat}
-                    onChange={handleInputChange}
-                    placeholder="Nama jalan, nomor rumah, RT/RW, lingkungan domisili"
-                    className={`mt-1.5 w-full rounded-lg border bg-[#222428] p-3 text-sm text-[#dedee3] placeholder:text-[#6e7280] focus:border-[#66bfff] focus:outline-none focus:ring-1 focus:ring-[#66bfff] ${
-                      errors.alamat ? 'border-red-500/70' : 'border-[#35414f]'
-                    }`}
-                  />
-                  {errors.alamat && <p className="mt-1 text-xs text-red-400">{errors.alamat}</p>}
-                </div>
-
-                {/* Dua Kolom: No HP & Usaha */}
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div id="field-no_hp">
-                    <label htmlFor="input-no_hp" className="block text-xs font-medium text-[#f0f0f2]">
-                      Nomor HP / WhatsApp <span className="text-[#60d5e8]">*</span>
-                    </label>
-                    <input
-                      id="input-no_hp"
-                      name="no_hp"
-                      type="tel"
-                      value={values.no_hp}
-                      onChange={handleInputChange}
-                      placeholder="Contoh: 081234567890"
-                      className={`mt-1.5 min-h-11 w-full rounded-lg border bg-[#222428] px-3.5 text-sm text-[#dedee3] placeholder:text-[#6e7280] focus:border-[#66bfff] focus:outline-none focus:ring-1 focus:ring-[#66bfff] ${
-                        errors.no_hp ? 'border-red-500/70' : 'border-[#35414f]'
-                      }`}
-                    />
-                    {errors.no_hp && <p className="mt-1 text-xs text-red-400">{errors.no_hp}</p>}
-                  </div>
-
-                  <div id="field-usaha">
-                    <label htmlFor="input-usaha" className="block text-xs font-medium text-[#f0f0f2]">
-                      Usaha / Pekerjaan <span className="text-[#60d5e8]">*</span>
-                    </label>
-                    <input
-                      id="input-usaha"
-                      name="usaha"
-                      type="text"
-                      value={values.usaha}
-                      onChange={handleInputChange}
-                      placeholder="Bidang usaha atau mata pencaharian"
-                      className={`mt-1.5 min-h-11 w-full rounded-lg border bg-[#222428] px-3.5 text-sm text-[#dedee3] placeholder:text-[#6e7280] focus:border-[#66bfff] focus:outline-none focus:ring-1 focus:ring-[#66bfff] ${
-                        errors.usaha ? 'border-red-500/70' : 'border-[#35414f]'
-                      }`}
-                    />
-                    {errors.usaha && <p className="mt-1 text-xs text-red-400">{errors.usaha}</p>}
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            {/* ── BAGIAN 2: TINGKAT & WILAYAH KEPENGURUSAN ── */}
-            <section
-              id="field-tingkat_pengurus"
-              className="rounded-2xl border border-[#35414f] bg-[#181f28] p-5 sm:p-7 shadow-lg"
-              aria-labelledby="section-2-heading"
-            >
-              <div className="mb-5 flex items-center gap-3 border-b border-[#35414f] pb-4">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#20384c] text-xs font-bold text-[#66bfff]">
-                  2
-                </span>
-                <div>
-                  <h2 id="section-2-heading" className="text-base font-semibold text-[#f7f6f8]">
-                    Tingkat & Wilayah Kepengurusan
-                  </h2>
-                  <p className="text-xs text-[#a5a7b0]">
-                    Pilih tingkatan dan wilayah bertingkat berdasarkan database resmi
+                <div className="mx-auto mt-6 max-w-md space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-4 text-left text-xs text-slate-600">
+                  <p className="flex justify-between border-b border-slate-200 pb-2">
+                    <span>Nama Pemohon:</span>
+                    <span className="font-semibold text-[#3a080c]">{values.nama_lengkap}</span>
+                  </p>
+                  <p className="flex justify-between border-b border-slate-200 pb-2">
+                    <span>NIK:</span>
+                    <span className="font-mono font-semibold text-slate-800">{values.nik}</span>
+                  </p>
+                  <p className="flex justify-between border-b border-slate-200 pb-2">
+                    <span>Tingkat Kepengurusan:</span>
+                    <span className="font-bold text-[#3a080c]">{values.tingkat_pengurus}</span>
+                  </p>
+                  <p className="flex justify-between">
+                    <span>Status Proses:</span>
+                    <span className="font-semibold text-emerald-700">Menunggu Tinjauan Verifikator</span>
                   </p>
                 </div>
-              </div>
-
-              {/* Radio Tingkat Pengurus */}
-              <div className="mb-6">
-                <label className="mb-2 block text-xs font-medium text-[#f0f0f2]">
-                  Pilih Tingkat Kepengurusan <span className="text-[#60d5e8]">*</span>
-                </label>
-                <div className="grid gap-2.5 sm:grid-cols-2">
-                  {TINGKAT_OPTIONS.map((opt) => (
-                    <label
-                      key={opt.value}
-                      className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition ${
-                        values.tingkat_pengurus === opt.value
-                          ? 'border-[#0078d4] bg-[#20384c]/60 ring-1 ring-[#66bfff]'
-                          : 'border-[#35414f] bg-[#222428] hover:border-[#29485f] hover:bg-white/5'
-                      }`}
-                    >
-                      <input
-                        type="radio"
-                        name="tingkat_pengurus"
-                        value={opt.value}
-                        checked={values.tingkat_pengurus === opt.value}
-                        onChange={() => {
-                          setValues((prev) => ({
-                            ...prev,
-                            tingkat_pengurus: opt.value,
-                          }))
-                        }}
-                        className="mt-0.5 h-4 w-4 accent-[#0078d4]"
-                      />
-                      <div className="min-w-0">
-                        <span className="block text-sm font-semibold text-[#eeedf0]">{opt.label}</span>
-                        <span className="mt-0.5 block text-xs text-[#a5a7b0]">{opt.desc}</span>
-                      </div>
-                    </label>
-                  ))}
+                <p className="mt-6 text-xs text-slate-500">
+                  Tim kepengurusan akan meninjau berkas identitas dan kesediaan Anda. Pastikan nomor HP aktif.
+                </p>
+                <div className="mt-8 flex justify-center gap-4">
+                  <button
+                    type="button"
+                    onClick={onBack}
+                    className="flex min-h-12 items-center gap-2 rounded-xl border border-[#d4af37] bg-[#3a080c] px-6 text-sm font-bold text-[#f0d77a] transition hover:bg-[#541016] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4af37]"
+                  >
+                    <Icon name="arrow" className="!h-4 !w-4 rotate-180" />
+                    Kembali ke Beranda
+                  </button>
                 </div>
-                {errors.tingkat_pengurus && (
-                  <p className="mt-1 text-xs text-red-400">{errors.tingkat_pengurus}</p>
-                )}
               </div>
+            ) : (
+              <form onSubmit={handleSubmit} noValidate className="space-y-6">
+                {/* ── BAGIAN 1: IDENTITAS PEMOHON ── */}
+                <section
+                  id="field-nama_lengkap"
+                  className="rounded-2xl border border-[#d4af37]/35 bg-white p-5 text-slate-800 shadow-xl sm:p-7"
+                  aria-labelledby="section-1-heading"
+                >
+                  <div className="mb-5 flex items-center gap-3 border-b border-slate-200 pb-4">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#3a080c] text-xs font-bold text-[#d4af37]">
+                      1
+                    </span>
+                    <div>
+                      <h2 id="section-1-heading" className="text-base font-bold text-[#3a080c]">
+                        Identitas Pemohon
+                      </h2>
+                      <p className="text-xs text-slate-500">Data diri wajib sesuai kartu tanda penduduk (e-KTP)</p>
+                    </div>
+                  </div>
 
-              {/* Dropdown Wilayah Bertingkat */}
-              <div className="space-y-4">
-                {/* 1. Provinsi (Diperlukan oleh DPD, DPC, DPS, DPSS) */}
-                <div id="field-provinsi_id">
-                  <div className="flex items-center justify-between">
-                    <label htmlFor="select-provinsi" className="text-xs font-medium text-[#f0f0f2]">
-                      Provinsi <span className="text-[#60d5e8]">*</span>
+                  <div className="space-y-4">
+                    {/* Nama Lengkap */}
+                    <div>
+                      <label htmlFor="input-nama_lengkap" className="block text-xs font-semibold text-[#3a080c]">
+                        Nama Lengkap <span className="text-red-600">*</span>
+                      </label>
+                      <input
+                        id="input-nama_lengkap"
+                        name="nama_lengkap"
+                        type="text"
+                        value={values.nama_lengkap}
+                        onChange={handleInputChange}
+                        placeholder="Masukkan nama lengkap sesuai KTP"
+                        className={`mt-1.5 min-h-11 w-full rounded-lg border bg-slate-50/70 px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#d4af37] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#d4af37]/30 ${
+                          errors.nama_lengkap ? 'border-red-500' : 'border-slate-300'
+                        }`}
+                      />
+                      {errors.nama_lengkap && (
+                        <p className="mt-1 text-xs font-medium text-red-600">{errors.nama_lengkap}</p>
+                      )}
+                    </div>
+
+                    {/* Nomor NIK */}
+                    <div id="field-nik">
+                      <label htmlFor="input-nik" className="block text-xs font-semibold text-[#3a080c]">
+                        Nomor Induk Kependudukan (NIK) <span className="text-red-600">*</span>
+                      </label>
+                      <div className="relative mt-1.5">
+                        <input
+                          id="input-nik"
+                          name="nik"
+                          type="text"
+                          inputMode="numeric"
+                          maxLength={16}
+                          value={values.nik}
+                          onChange={handleInputChange}
+                          placeholder="16 digit nomor NIK sesuai KTP"
+                          className={`min-h-11 w-full rounded-lg border bg-slate-50/70 px-3.5 pr-16 font-mono text-sm tracking-wider text-slate-900 placeholder:tracking-normal placeholder:text-slate-400 focus:border-[#d4af37] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#d4af37]/30 ${
+                            errors.nik ? 'border-red-500' : 'border-slate-300'
+                          }`}
+                        />
+                        <span className="absolute right-3 top-3 text-[11px] font-mono text-slate-500">
+                          {values.nik.length}/16
+                        </span>
+                      </div>
+                      {errors.nik ? (
+                        <p className="mt-1 text-xs font-medium text-red-600">{errors.nik}</p>
+                      ) : (
+                        <p className="mt-1 text-[11px] text-slate-500">Wajib 16 digit angka resmi KTP.</p>
+                      )}
+                    </div>
+
+                    {/* Alamat Domisili */}
+                    <div id="field-alamat">
+                      <label htmlFor="input-alamat" className="block text-xs font-semibold text-[#3a080c]">
+                        Alamat Domisili Lengkap <span className="text-red-600">*</span>
+                      </label>
+                      <textarea
+                        id="input-alamat"
+                        name="alamat"
+                        rows={3}
+                        value={values.alamat}
+                        onChange={handleInputChange}
+                        placeholder="Nama jalan, nomor rumah, RT/RW, lingkungan domisili"
+                        className={`mt-1.5 w-full rounded-lg border bg-slate-50/70 p-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#d4af37] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#d4af37]/30 ${
+                          errors.alamat ? 'border-red-500' : 'border-slate-300'
+                        }`}
+                      />
+                      {errors.alamat && <p className="mt-1 text-xs font-medium text-red-600">{errors.alamat}</p>}
+                    </div>
+
+                    {/* Dua Kolom: No HP & Usaha */}
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div id="field-no_hp">
+                        <label htmlFor="input-no_hp" className="block text-xs font-semibold text-[#3a080c]">
+                          Nomor HP / WhatsApp <span className="text-red-600">*</span>
+                        </label>
+                        <input
+                          id="input-no_hp"
+                          name="no_hp"
+                          type="tel"
+                          value={values.no_hp}
+                          onChange={handleInputChange}
+                          placeholder="Contoh: 081234567890"
+                          className={`mt-1.5 min-h-11 w-full rounded-lg border bg-slate-50/70 px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#d4af37] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#d4af37]/30 ${
+                            errors.no_hp ? 'border-red-500' : 'border-slate-300'
+                          }`}
+                        />
+                        {errors.no_hp && <p className="mt-1 text-xs font-medium text-red-600">{errors.no_hp}</p>}
+                      </div>
+
+                      <div id="field-usaha">
+                        <label htmlFor="input-usaha" className="block text-xs font-semibold text-[#3a080c]">
+                          Usaha / Pekerjaan <span className="text-red-600">*</span>
+                        </label>
+                        <input
+                          id="input-usaha"
+                          name="usaha"
+                          type="text"
+                          value={values.usaha}
+                          onChange={handleInputChange}
+                          placeholder="Bidang usaha atau mata pencaharian"
+                          className={`mt-1.5 min-h-11 w-full rounded-lg border bg-slate-50/70 px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#d4af37] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#d4af37]/30 ${
+                            errors.usaha ? 'border-red-500' : 'border-slate-300'
+                          }`}
+                        />
+                        {errors.usaha && <p className="mt-1 text-xs font-medium text-red-600">{errors.usaha}</p>}
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                {/* ── BAGIAN 2: TINGKAT & WILAYAH KEPENGURUSAN ── */}
+                <section
+                  id="field-tingkat_pengurus"
+                  className="rounded-2xl border border-[#d4af37]/35 bg-white p-5 text-slate-800 shadow-xl sm:p-7"
+                  aria-labelledby="section-2-heading"
+                >
+                  <div className="mb-5 flex items-center gap-3 border-b border-slate-200 pb-4">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#3a080c] text-xs font-bold text-[#d4af37]">
+                      2
+                    </span>
+                    <div>
+                      <h2 id="section-2-heading" className="text-base font-bold text-[#3a080c]">
+                        Tingkat & Wilayah Kepengurusan
+                      </h2>
+                      <p className="text-xs text-slate-500">
+                        Pilih tingkatan dan wilayah bertingkat berdasarkan database resmi
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Radio Tingkat Pengurus */}
+                  <div className="mb-6">
+                    <label className="mb-2 block text-xs font-semibold text-[#3a080c]">
+                      Pilih Tingkat Kepengurusan <span className="text-red-600">*</span>
                     </label>
-                    {loadingProvinsi && (
-                      <span className="text-[11px] text-[#66bfff] animate-pulse">Memuat data provinsi...</span>
+                    <div className="grid gap-2.5 sm:grid-cols-2">
+                      {TINGKAT_OPTIONS.map((opt) => (
+                        <label
+                          key={opt.value}
+                          className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition ${
+                            values.tingkat_pengurus === opt.value
+                              ? 'border-[#3a080c] bg-[#3a080c]/[0.04] ring-2 ring-[#d4af37]/60'
+                              : 'border-slate-200 bg-slate-50/60 hover:border-[#d4af37]/60 hover:bg-slate-50'
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            name="tingkat_pengurus"
+                            value={opt.value}
+                            checked={values.tingkat_pengurus === opt.value}
+                            onChange={() => {
+                              setValues((prev) => ({
+                                ...prev,
+                                tingkat_pengurus: opt.value,
+                              }))
+                            }}
+                            className="mt-0.5 h-4 w-4 accent-[#3a080c]"
+                          />
+                          <div className="min-w-0">
+                            <span className="block text-sm font-bold text-[#3a080c]">{opt.label}</span>
+                            <span className="mt-0.5 block text-xs text-slate-600">{opt.desc}</span>
+                          </div>
+                        </label>
+                      ))}
+                    </div>
+                    {errors.tingkat_pengurus && (
+                      <p className="mt-1 text-xs font-medium text-red-600">{errors.tingkat_pengurus}</p>
                     )}
                   </div>
-                  <select
-                    id="select-provinsi"
-                    name="provinsi_id"
-                    value={values.provinsi_id}
-                    onChange={handleInputChange}
-                    disabled={loadingProvinsi}
-                    className={`mt-1.5 min-h-11 w-full rounded-lg border bg-[#222428] px-3.5 text-sm text-[#dedee3] focus:border-[#66bfff] focus:outline-none focus:ring-1 focus:ring-[#66bfff] ${
-                      errors.provinsi_id ? 'border-red-500/70' : 'border-[#35414f]'
-                    }`}
-                  >
-                    <option value="">-- Pilih Provinsi --</option>
-                    {provinsiList.map((p) => {
-                      const full = values.tingkat_pengurus === 'DPD' && isWilayahFull(p.id)
-                      return (
-                        <option key={p.id} value={p.id} disabled={full}>
-                          {p.nama}{full ? ' (Formasi Penuh)' : ''}
-                        </option>
-                      )
-                    })}
-                  </select>
-                  {errorProvinsi && (
-                    <p className="mt-1 text-xs text-amber-400">
-                      Info: {errorProvinsi}. Pastikan tabel wilayah tersedia di Supabase.
-                    </p>
-                  )}
-                  {errors.provinsi_id && <p className="mt-1 text-xs text-red-400">{errors.provinsi_id}</p>}
-                </div>
 
-                {/* 2. Kabupaten / Kota (Diperlukan oleh DPC, DPS, DPSS) */}
-                {['DPC', 'DPS', 'DPSS'].includes(values.tingkat_pengurus) && (
-                  <div id="field-kabupaten_id">
-                    <div className="flex items-center justify-between">
-                      <label htmlFor="select-kabupaten" className="text-xs font-medium text-[#f0f0f2]">
-                        Kabupaten / Kota <span className="text-[#60d5e8]">*</span>
-                      </label>
-                      {loadingKabupaten && (
-                        <span className="text-[11px] text-[#66bfff] animate-pulse">Memuat data kabupaten...</span>
+                  {/* Dropdown Wilayah Bertingkat */}
+                  <div className="space-y-4">
+                    {/* 1. Provinsi (Diperlukan oleh DPD, DPC, DPS, DPSS) */}
+                    <div id="field-provinsi_id">
+                      <div className="flex items-center justify-between">
+                        <label htmlFor="select-provinsi" className="text-xs font-semibold text-[#3a080c]">
+                          Provinsi <span className="text-red-600">*</span>
+                        </label>
+                        {loadingProvinsi && (
+                          <span className="animate-pulse text-[11px] font-medium text-[#a8861e]">
+                            Memuat data provinsi...
+                          </span>
+                        )}
+                      </div>
+                      <select
+                        id="select-provinsi"
+                        name="provinsi_id"
+                        value={values.provinsi_id}
+                        onChange={handleInputChange}
+                        disabled={loadingProvinsi}
+                        className={`mt-1.5 min-h-11 w-full rounded-lg border bg-slate-50/70 px-3.5 text-sm text-slate-900 focus:border-[#d4af37] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#d4af37]/30 ${
+                          errors.provinsi_id ? 'border-red-500' : 'border-slate-300'
+                        }`}
+                      >
+                        <option value="">-- Pilih Provinsi --</option>
+                        {provinsiList.map((p) => {
+                          const full = values.tingkat_pengurus === 'DPD' && isWilayahFull(p.id)
+                          return (
+                            <option key={p.id} value={p.id} disabled={full}>
+                              {p.nama}{full ? ' (Formasi Penuh)' : ''}
+                            </option>
+                          )
+                        })}
+                      </select>
+                      {errorProvinsi && (
+                        <p className="mt-1 text-xs text-amber-700">
+                          Info: {errorProvinsi}. Pastikan tabel wilayah tersedia di Supabase.
+                        </p>
+                      )}
+                      {errors.provinsi_id && (
+                        <p className="mt-1 text-xs font-medium text-red-600">{errors.provinsi_id}</p>
                       )}
                     </div>
-                    <select
-                      id="select-kabupaten"
-                      name="kabupaten_id"
-                      value={values.kabupaten_id}
-                      onChange={handleInputChange}
-                      disabled={!values.provinsi_id || loadingKabupaten}
-                      className={`mt-1.5 min-h-11 w-full rounded-lg border bg-[#222428] px-3.5 text-sm text-[#dedee3] disabled:cursor-not-allowed disabled:opacity-50 focus:border-[#66bfff] focus:outline-none focus:ring-1 focus:ring-[#66bfff] ${
-                        errors.kabupaten_id ? 'border-red-500/70' : 'border-[#35414f]'
-                      }`}
-                    >
-                      <option value="">
-                        {!values.provinsi_id ? '-- Pilih Provinsi terlebih dahulu --' : '-- Pilih Kabupaten / Kota --'}
-                      </option>
-                      {kabupatenList.map((k) => {
-                        const full = values.tingkat_pengurus === 'DPC' && isWilayahFull(k.id)
-                        return (
-                          <option key={k.id} value={k.id} disabled={full}>
-                            {k.nama}{full ? ' (Formasi Penuh)' : ''}
+
+                    {/* 2. Kabupaten / Kota (Diperlukan oleh DPC, DPS, DPSS) */}
+                    {['DPC', 'DPS', 'DPSS'].includes(values.tingkat_pengurus) && (
+                      <div id="field-kabupaten_id">
+                        <div className="flex items-center justify-between">
+                          <label htmlFor="select-kabupaten" className="text-xs font-semibold text-[#3a080c]">
+                            Kabupaten / Kota <span className="text-red-600">*</span>
+                          </label>
+                          {loadingKabupaten && (
+                            <span className="animate-pulse text-[11px] font-medium text-[#a8861e]">
+                              Memuat data kabupaten...
+                            </span>
+                          )}
+                        </div>
+                        <select
+                          id="select-kabupaten"
+                          name="kabupaten_id"
+                          value={values.kabupaten_id}
+                          onChange={handleInputChange}
+                          disabled={!values.provinsi_id || loadingKabupaten}
+                          className={`mt-1.5 min-h-11 w-full rounded-lg border bg-slate-50/70 px-3.5 text-sm text-slate-900 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:opacity-60 focus:border-[#d4af37] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#d4af37]/30 ${
+                            errors.kabupaten_id ? 'border-red-500' : 'border-slate-300'
+                          }`}
+                        >
+                          <option value="">
+                            {!values.provinsi_id ? '-- Pilih Provinsi terlebih dahulu --' : '-- Pilih Kabupaten / Kota --'}
                           </option>
-                        )
-                      })}
-                    </select>
-                    {errorKabupaten && <p className="mt-1 text-xs text-amber-400">{errorKabupaten}</p>}
-                    {errors.kabupaten_id && <p className="mt-1 text-xs text-red-400">{errors.kabupaten_id}</p>}
-                  </div>
-                )}
+                          {kabupatenList.map((k) => {
+                            const full = values.tingkat_pengurus === 'DPC' && isWilayahFull(k.id)
+                            return (
+                              <option key={k.id} value={k.id} disabled={full}>
+                                {k.nama}{full ? ' (Formasi Penuh)' : ''}
+                              </option>
+                            )
+                          })}
+                        </select>
+                        {errorKabupaten && <p className="mt-1 text-xs text-amber-700">{errorKabupaten}</p>}
+                        {errors.kabupaten_id && (
+                          <p className="mt-1 text-xs font-medium text-red-600">{errors.kabupaten_id}</p>
+                        )}
+                      </div>
+                    )}
 
-                {/* 3. Kecamatan (Diperlukan oleh DPS, DPSS) */}
-                {['DPS', 'DPSS'].includes(values.tingkat_pengurus) && (
-                  <div id="field-kecamatan_id">
-                    <div className="flex items-center justify-between">
-                      <label htmlFor="select-kecamatan" className="text-xs font-medium text-[#f0f0f2]">
-                        Kecamatan <span className="text-[#60d5e8]">*</span>
-                      </label>
-                      {loadingKecamatan && (
-                        <span className="text-[11px] text-[#66bfff] animate-pulse">Memuat data kecamatan...</span>
-                      )}
-                    </div>
-                    <select
-                      id="select-kecamatan"
-                      name="kecamatan_id"
-                      value={values.kecamatan_id}
-                      onChange={handleInputChange}
-                      disabled={!values.kabupaten_id || loadingKecamatan}
-                      className={`mt-1.5 min-h-11 w-full rounded-lg border bg-[#222428] px-3.5 text-sm text-[#dedee3] disabled:cursor-not-allowed disabled:opacity-50 focus:border-[#66bfff] focus:outline-none focus:ring-1 focus:ring-[#66bfff] ${
-                        errors.kecamatan_id ? 'border-red-500/70' : 'border-[#35414f]'
-                      }`}
-                    >
-                      <option value="">
-                        {!values.kabupaten_id
-                          ? '-- Pilih Kabupaten terlebih dahulu --'
-                          : '-- Pilih Kecamatan --'}
-                      </option>
-                      {kecamatanList.map((kc) => {
-                        const full = values.tingkat_pengurus === 'DPS' && isWilayahFull(kc.id)
-                        return (
-                          <option key={kc.id} value={kc.id} disabled={full}>
-                            {kc.nama}{full ? ' (Formasi Penuh)' : ''}
+                    {/* 3. Kecamatan (Diperlukan oleh DPS, DPSS) */}
+                    {['DPS', 'DPSS'].includes(values.tingkat_pengurus) && (
+                      <div id="field-kecamatan_id">
+                        <div className="flex items-center justify-between">
+                          <label htmlFor="select-kecamatan" className="text-xs font-semibold text-[#3a080c]">
+                            Kecamatan <span className="text-red-600">*</span>
+                          </label>
+                          {loadingKecamatan && (
+                            <span className="animate-pulse text-[11px] font-medium text-[#a8861e]">
+                              Memuat data kecamatan...
+                            </span>
+                          )}
+                        </div>
+                        <select
+                          id="select-kecamatan"
+                          name="kecamatan_id"
+                          value={values.kecamatan_id}
+                          onChange={handleInputChange}
+                          disabled={!values.kabupaten_id || loadingKecamatan}
+                          className={`mt-1.5 min-h-11 w-full rounded-lg border bg-slate-50/70 px-3.5 text-sm text-slate-900 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:opacity-60 focus:border-[#d4af37] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#d4af37]/30 ${
+                            errors.kecamatan_id ? 'border-red-500' : 'border-slate-300'
+                          }`}
+                        >
+                          <option value="">
+                            {!values.kabupaten_id
+                              ? '-- Pilih Kabupaten terlebih dahulu --'
+                              : '-- Pilih Kecamatan --'}
                           </option>
-                        )
-                      })}
-                    </select>
-                    {errorKecamatan && <p className="mt-1 text-xs text-amber-400">{errorKecamatan}</p>}
-                    {errors.kecamatan_id && <p className="mt-1 text-xs text-red-400">{errors.kecamatan_id}</p>}
-                  </div>
-                )}
+                          {kecamatanList.map((kc) => {
+                            const full = values.tingkat_pengurus === 'DPS' && isWilayahFull(kc.id)
+                            return (
+                              <option key={kc.id} value={kc.id} disabled={full}>
+                                {kc.nama}{full ? ' (Formasi Penuh)' : ''}
+                              </option>
+                            )
+                          })}
+                        </select>
+                        {errorKecamatan && <p className="mt-1 text-xs text-amber-700">{errorKecamatan}</p>}
+                        {errors.kecamatan_id && (
+                          <p className="mt-1 text-xs font-medium text-red-600">{errors.kecamatan_id}</p>
+                        )}
+                      </div>
+                    )}
 
-                {/* 4. Desa / Kelurahan (Diperlukan oleh DPSS) */}
-                {values.tingkat_pengurus === 'DPSS' && (
-                  <div id="field-desa_id">
-                    <div className="flex items-center justify-between">
-                      <label htmlFor="select-desa" className="text-xs font-medium text-[#f0f0f2]">
-                        Desa / Kelurahan <span className="text-[#60d5e8]">*</span>
-                      </label>
-                      {loadingDesa && (
-                        <span className="text-[11px] text-[#66bfff] animate-pulse">Memuat data desa...</span>
-                      )}
-                    </div>
-                    <select
-                      id="select-desa"
-                      name="desa_id"
-                      value={values.desa_id}
-                      onChange={handleInputChange}
-                      disabled={!values.kecamatan_id || loadingDesa}
-                      className={`mt-1.5 min-h-11 w-full rounded-lg border bg-[#222428] px-3.5 text-sm text-[#dedee3] disabled:cursor-not-allowed disabled:opacity-50 focus:border-[#66bfff] focus:outline-none focus:ring-1 focus:ring-[#66bfff] ${
-                        errors.desa_id ? 'border-red-500/70' : 'border-[#35414f]'
-                      }`}
-                    >
-                      <option value="">
-                        {!values.kecamatan_id
-                          ? '-- Pilih Kecamatan terlebih dahulu --'
-                          : '-- Pilih Desa / Kelurahan --'}
-                      </option>
-                      {desaList.map((d) => {
-                        const full = values.tingkat_pengurus === 'DPSS' && isWilayahFull(d.id)
-                        return (
-                          <option key={d.id} value={d.id} disabled={full}>
-                            {d.nama}{full ? ' (Formasi Penuh)' : ''}
+                    {/* 4. Desa / Kelurahan (Diperlukan oleh DPSS) */}
+                    {values.tingkat_pengurus === 'DPSS' && (
+                      <div id="field-desa_id">
+                        <div className="flex items-center justify-between">
+                          <label htmlFor="select-desa" className="text-xs font-semibold text-[#3a080c]">
+                            Desa / Kelurahan <span className="text-red-600">*</span>
+                          </label>
+                          {loadingDesa && (
+                            <span className="animate-pulse text-[11px] font-medium text-[#a8861e]">
+                              Memuat data desa...
+                            </span>
+                          )}
+                        </div>
+                        <select
+                          id="select-desa"
+                          name="desa_id"
+                          value={values.desa_id}
+                          onChange={handleInputChange}
+                          disabled={!values.kecamatan_id || loadingDesa}
+                          className={`mt-1.5 min-h-11 w-full rounded-lg border bg-slate-50/70 px-3.5 text-sm text-slate-900 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:opacity-60 focus:border-[#d4af37] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#d4af37]/30 ${
+                            errors.desa_id ? 'border-red-500' : 'border-slate-300'
+                          }`}
+                        >
+                          <option value="">
+                            {!values.kecamatan_id
+                              ? '-- Pilih Kecamatan terlebih dahulu --'
+                              : '-- Pilih Desa / Kelurahan --'}
                           </option>
-                        )
-                      })}
-                    </select>
-                    {errorDesa && <p className="mt-1 text-xs text-amber-400">{errorDesa}</p>}
-                    {errors.desa_id && <p className="mt-1 text-xs text-red-400">{errors.desa_id}</p>}
+                          {desaList.map((d) => {
+                            const full = values.tingkat_pengurus === 'DPSS' && isWilayahFull(d.id)
+                            return (
+                              <option key={d.id} value={d.id} disabled={full}>
+                                {d.nama}{full ? ' (Formasi Penuh)' : ''}
+                              </option>
+                            )
+                          })}
+                        </select>
+                        {errorDesa && <p className="mt-1 text-xs text-amber-700">{errorDesa}</p>}
+                        {errors.desa_id && (
+                          <p className="mt-1 text-xs font-medium text-red-600">{errors.desa_id}</p>
+                        )}
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
-            </section>
+                </section>
 
-            {/* ── BAGIAN 3: JABATAN YANG DIAJUKAN ── */}
-            <section
-              id="field-jabatan_id"
-              className="rounded-2xl border border-[#35414f] bg-[#181f28] p-5 sm:p-7 shadow-lg"
-              aria-labelledby="section-3-heading"
-            >
-              <div className="mb-5 flex items-center gap-3 border-b border-[#35414f] pb-4">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#20384c] text-xs font-bold text-[#66bfff]">
-                  3
-                </span>
-                <div>
-                  <h2 id="section-3-heading" className="text-base font-semibold text-[#f7f6f8]">
-                    Jabatan yang Diajukan
-                  </h2>
-                  <p className="text-xs text-[#a5a7b0]">
-                    Pilih posisi jabatan resmi pada struktur kepengurusan Ikatan Persaudaraan Lima Lima Lima
-                  </p>
-                </div>
-              </div>
-
-              <div>
-                <div className="flex items-center justify-between">
-                  <label htmlFor="select-jabatan" className="text-xs font-medium text-[#f0f0f2]">
-                    Posisi / Jabatan <span className="text-[#60d5e8]">*</span>
-                  </label>
-                  {(loadingJabatan || loadingQuota) && (
-                    <span className="text-[11px] text-[#66bfff] animate-pulse">
-                      {loadingJabatan ? 'Memuat master jabatan...' : 'Memeriksa ketersediaan kuota...'}
-                    </span>
-                  )}
-                </div>
-
-                <select
-                  id="select-jabatan"
-                  name="jabatan_id"
-                  value={values.jabatan_id}
-                  onChange={handleInputChange}
-                  disabled={loadingJabatan || isSelectedWilayahFull || isAllFormasiFull}
-                  className={`mt-1.5 min-h-11 w-full rounded-lg border bg-[#222428] px-3.5 text-sm text-[#dedee3] disabled:cursor-not-allowed disabled:opacity-50 focus:border-[#66bfff] focus:outline-none focus:ring-1 focus:ring-[#66bfff] ${
-                    errors.jabatan_id ? 'border-red-500/70' : 'border-[#35414f]'
-                  }`}
+                {/* ── BAGIAN 3: JABATAN YANG DIAJUKAN ── */}
+                <section
+                  id="field-jabatan_id"
+                  className="rounded-2xl border border-[#d4af37]/35 bg-white p-5 text-slate-800 shadow-xl sm:p-7"
+                  aria-labelledby="section-3-heading"
                 >
-                  <option value="">
-                    {isSelectedWilayahFull ? '-- Semua Jabatan di Wilayah Ini Sudah Terisi --' : '-- Pilih Jabatan Resmi --'}
-                  </option>
-                  {jabatanList.map((j) => {
-                    const isTaken = Boolean(selectedWilayahId) && occupiedJabatanSet.has(String(j.id))
-                    return (
-                      <option key={j.id} value={j.id} disabled={isTaken}>
-                        {j.nama_jabatan}{isTaken ? ' (Sudah Terisi)' : ''}
-                      </option>
-                    )
-                  })}
-                </select>
-
-                {selectedWilayahId && occupiedJabatanSet.size > 0 && !isSelectedWilayahFull && (
-                  <p className="mt-1.5 text-[11px] text-[#73c7f2]">
-                    Kuota wilayah terpilih: {occupiedJabatanSet.size} dari {totalJabatanCount} jabatan sudah terisi
-                    (termasuk pendaftar yang masih menunggu verifikasi).
-                  </p>
-                )}
-
-                {errorJabatan && (
-                  <p className="mt-1 text-xs text-amber-400">
-                    Catatan: Menampilkan 17 jabatan standar resmi organisasi. ({errorJabatan})
-                  </p>
-                )}
-                {errors.jabatan_id && <p className="mt-1 text-xs text-red-400">{errors.jabatan_id}</p>}
-              </div>
-            </section>
-
-            {/* ── BAGIAN 4: DOKUMEN PEMOHON (FOTO DIRI & KTP) ── */}
-            <section
-              id="field-foto_diri"
-              className="rounded-2xl border border-[#35414f] bg-[#181f28] p-5 sm:p-7 shadow-lg"
-              aria-labelledby="section-4-heading"
-            >
-              <div className="mb-5 flex items-center gap-3 border-b border-[#35414f] pb-4">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#20384c] text-xs font-bold text-[#66bfff]">
-                  4
-                </span>
-                <div>
-                  <h2 id="section-4-heading" className="text-base font-semibold text-[#f7f6f8]">
-                    Dokumen Pemohon
-                  </h2>
-                  <p className="text-xs text-[#a5a7b0]">
-                    Unggah pasfoto diri dan foto kartu identitas (JPG atau PNG, maks 5 MB per file)
-                  </p>
-                </div>
-              </div>
-
-              <div className="grid gap-6 sm:grid-cols-2">
-                {/* Foto Diri */}
-                <PhotoUploadField
-                  label="Foto Diri"
-                  description="Pasfoto formal / foto diri terbaru yang jelas menghadap depan."
-                  file={fotoDiri}
-                  onFileSelect={(f) => {
-                    setFotoDiri(f)
-                    if (errors.foto_diri) {
-                      setErrors((prev) => {
-                        const update = { ...prev }
-                        delete update.foto_diri
-                        return update
-                      })
-                    }
-                  }}
-                  error={errors.foto_diri}
-                />
-
-                {/* Foto KTP (Privat) */}
-                <div id="field-foto_ktp">
-                  <PhotoUploadField
-                    label="Foto KTP Asli"
-                    description="Foto e-KTP tampak jelas dan tidak terpotong. Disimpan secara privat."
-                    isPrivate={true}
-                    file={fotoKtp}
-                    onFileSelect={(f) => {
-                      setFotoKtp(f)
-                      if (errors.foto_ktp) {
-                        setErrors((prev) => {
-                          const update = { ...prev }
-                          delete update.foto_ktp
-                          return update
-                        })
-                      }
-                    }}
-                    error={errors.foto_ktp}
-                  />
-                </div>
-              </div>
-            </section>
-
-            {/* ── BAGIAN 5: PERNYATAAN PEMOHON ── */}
-            <section
-              id="field-pernyataan_disetujui"
-              className="rounded-2xl border border-[#35414f] bg-[#181f28] p-5 sm:p-7 shadow-lg"
-              aria-labelledby="section-5-heading"
-            >
-              <div className="mb-5 flex items-center gap-3 border-b border-[#35414f] pb-4">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#20384c] text-xs font-bold text-[#66bfff]">
-                  5
-                </span>
-                <div>
-                  <h2 id="section-5-heading" className="text-base font-semibold text-[#f7f6f8]">
-                    Pernyataan Kesediaan Calon Pengurus
-                  </h2>
-                  <p className="text-xs text-[#a5a7b0]">
-                    Ikatan Persaudaraan Lima Lima Lima
-                  </p>
-                </div>
-              </div>
-
-              {/* Teks Pernyataan Lengkap */}
-              <div className="rounded-xl border border-[#29485f] bg-[#152533]/80 p-4 sm:p-5 text-xs text-[#c0ccd8] leading-relaxed space-y-3">
-                <p className="font-semibold text-white">
-                  Dengan ini saya menyatakan bersedia dan berkomitmen untuk menjadi Pengurus Ikatan Persaudaraan Lima Lima Lima dengan ketentuan sebagai berikut:
-                </p>
-                <ol className="list-decimal space-y-2 pl-4 text-[#dddde4]">
-                  <li>
-                    <strong className="text-white">Struktur DPSS:</strong> Bersedia membentuk, menyusun, dan mengelola struktur kepengurusan secara aktif dan bertanggung jawab hingga tingkat DPSS (Dewan Pimpinan Sektor Satuan / Desa / Kelurahan).
-                  </li>
-                  <li>
-                    <strong className="text-white">Anggota Binaan & KUB:</strong> Bersedia menghimpun anggota binaan dan membentuk Kelompok Usaha Bersama (KUB) dengan jumlah 10 sampai dengan 20 orang anggota per kelompok di wilayah kepengurusan masing-masing.
-                  </li>
-                  <li>
-                    <strong className="text-white">Akses Pemasaran / Pasar:</strong> Bersedia membuka akses pemasaran, memperluas jejaring kerja sama, dan menjadi jembatan pasar bagi produk-produk dan komoditas usaha yang dihasilkan oleh anggota binaan.
-                  </li>
-                  <li>
-                    <strong className="text-white">Modal Usaha & Pembinaan:</strong> Bersedia menyalurkan bantuan/modal usaha serta melaksanakan program pembinaan, pendampingan usaha, dan pengawasan secara berkelanjutan demi kesejahteraan bersama.
-                  </li>
-                </ol>
-              </div>
-
-              {/* Checkbox Persetujuan */}
-              <div className="mt-4">
-                <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-[#35414f] bg-[#222428] p-3.5 transition hover:border-[#29485f]">
-                  <input
-                    type="checkbox"
-                    checked={values.pernyataan_disetujui}
-                    onChange={(e) => {
-                      setValues((prev) => ({ ...prev, pernyataan_disetujui: e.target.checked }))
-                      if (errors.pernyataan_disetujui) {
-                        setErrors((prev) => {
-                          const update = { ...prev }
-                          delete update.pernyataan_disetujui
-                          return update
-                        })
-                      }
-                    }}
-                    className="mt-0.5 h-4.5 w-4.5 rounded accent-[#0078d4]"
-                  />
-                  <span className="text-xs font-medium text-[#eeedf0] leading-snug">
-                    Saya telah membaca, memahami, dan menyetujui seluruh ketentuan pernyataan di atas secara sadar tanpa paksaan dari pihak mana pun.
-                  </span>
-                </label>
-                {errors.pernyataan_disetujui && (
-                  <p className="mt-1 text-xs text-red-400">{errors.pernyataan_disetujui}</p>
-                )}
-              </div>
-            </section>
-
-            {/* ── BAGIAN 6: TANDA TANGAN DIGITAL ── */}
-            <section
-              id="field-tanda_tangan"
-              className="rounded-2xl border border-[#35414f] bg-[#181f28] p-5 sm:p-7 shadow-lg"
-              aria-labelledby="section-6-heading"
-            >
-              <div className="mb-5 flex items-center gap-3 border-b border-[#35414f] pb-4">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#20384c] text-xs font-bold text-[#66bfff]">
-                  6
-                </span>
-                <div>
-                  <h2 id="section-6-heading" className="text-base font-semibold text-[#f7f6f8]">
-                    Tanda Tangan Digital
-                  </h2>
-                  <p className="text-xs text-[#a5a7b0]">
-                    Bubuhkan tanda tangan asli Anda pada area kanvas di bawah ini
-                  </p>
-                </div>
-              </div>
-
-              <SignatureCanvas
-                ref={signatureRef}
-                onChange={(file) => {
-                  setTandaTangan(file)
-                  if (errors.tanda_tangan) {
-                    setErrors((prev) => {
-                      const update = { ...prev }
-                      delete update.tanda_tangan
-                      return update
-                    })
-                  }
-                }}
-              />
-
-              {errors.tanda_tangan && (
-                <p className="mt-2 text-xs text-red-400">{errors.tanda_tangan}</p>
-              )}
-            </section>
-
-            {/* Pemberitahuan jika seluruh daerah dan jabatan sudah terisi penuh */}
-            {isAllFormasiFull && (
-              <div
-                role="alert"
-                className="rounded-xl border border-amber-500/50 bg-amber-500/10 p-4 text-xs text-amber-200"
-              >
-                <div className="flex items-start gap-2.5">
-                  <Icon name="info" className="mt-0.5 shrink-0 !h-4 !w-4 text-amber-400" />
-                  <div>
-                    <p className="font-semibold text-amber-100">Seluruh Formasi Sudah Penuh</p>
-                    <p className="mt-0.5 leading-5 text-amber-200/90">
-                      Seluruh daerah dan jabatan pada tingkat kepengurusan ini sudah terisi penuh. Pengiriman formulir
-                      pendaftaran baru sementara dinonaktifkan.
-                    </p>
+                  <div className="mb-5 flex items-center gap-3 border-b border-slate-200 pb-4">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#3a080c] text-xs font-bold text-[#d4af37]">
+                      3
+                    </span>
+                    <div>
+                      <h2 id="section-3-heading" className="text-base font-bold text-[#3a080c]">
+                        Jabatan yang Diajukan
+                      </h2>
+                      <p className="text-xs text-slate-500">
+                        Pilih posisi jabatan resmi pada struktur kepengurusan Ikatan Persaudaraan Lima Lima Lima
+                      </p>
+                    </div>
                   </div>
-                </div>
-              </div>
-            )}
 
-            {/* Error Message Alert jika submit gagal */}
-            {submitError && (
-              <div className="rounded-xl border border-red-500/40 bg-red-500/10 p-4 text-xs text-red-300">
-                <div className="flex items-start gap-2.5">
-                  <Icon name="close" className="mt-0.5 shrink-0 !h-4 !w-4 text-red-400" />
                   <div>
-                    <p className="font-semibold text-red-200">Gagal Mengirim Berkas</p>
-                    <p className="mt-0.5 leading-5 text-red-300">{submitError}</p>
-                  </div>
-                </div>
-              </div>
-            )}
+                    <div className="flex items-center justify-between">
+                      <label htmlFor="select-jabatan" className="text-xs font-semibold text-[#3a080c]">
+                        Posisi / Jabatan <span className="text-red-600">*</span>
+                      </label>
+                      {(loadingJabatan || loadingQuota) && (
+                        <span className="animate-pulse text-[11px] font-medium text-[#a8861e]">
+                          {loadingJabatan ? 'Memuat master jabatan...' : 'Memeriksa ketersediaan kuota...'}
+                        </span>
+                      )}
+                    </div>
 
-            {/* ── TOMBOL AKSI: KIRIM BERKAS & KELUAR ── */}
-            <div className="flex flex-col-reverse items-center justify-between gap-4 pt-4 sm:flex-row">
-              <button
-                type="button"
-                onClick={onBack}
-                disabled={isSubmitting}
-                className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-[#35414f] bg-[#181f28] px-6 text-sm font-semibold text-[#a5a7b0] transition hover:bg-white/5 hover:text-white sm:w-auto"
-              >
-                <Icon name="arrow" className="!h-4 !w-4 rotate-180" />
-                KELUAR
-              </button>
-
-              <button
-                type="submit"
-                disabled={isSubmitting || isAllFormasiFull || isSelectedWilayahFull}
-                className="group relative flex min-h-13 w-full items-center justify-center gap-3 overflow-hidden rounded-xl border border-[#1685d4] bg-[#0078d4] px-8 text-base font-bold text-white shadow-lg shadow-[#0078d4]/30 transition-all hover:bg-[#1685d4] hover:shadow-[#0078d4]/50 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
-              >
-                {isSubmitting ? (
-                  <>
-                    <svg
-                      className="h-5 w-5 animate-spin text-white"
-                      xmlns="http://www.w3.org/2000/svg"
-                      fill="none"
-                      viewBox="0 0 24 24"
+                    <select
+                      id="select-jabatan"
+                      name="jabatan_id"
+                      value={values.jabatan_id}
+                      onChange={handleInputChange}
+                      disabled={loadingJabatan || isSelectedWilayahFull || isAllFormasiFull}
+                      className={`mt-1.5 min-h-11 w-full rounded-lg border bg-slate-50/70 px-3.5 text-sm text-slate-900 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:opacity-60 focus:border-[#d4af37] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#d4af37]/30 ${
+                        errors.jabatan_id ? 'border-red-500' : 'border-slate-300'
+                      }`}
                     >
-                      <circle
-                        className="opacity-25"
-                        cx="12"
-                        cy="12"
-                        r="10"
-                        stroke="currentColor"
-                        strokeWidth="4"
-                      />
-                      <path
-                        className="opacity-75"
-                        fill="currentColor"
-                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                      />
-                    </svg>
-                    <span>MENGIRIM BERKAS...</span>
-                  </>
-                ) : (
-                  <>
-                    <Icon name="file" className="!h-5 !w-5" />
-                    <span>KIRIM BERKAS</span>
-                    <Icon
-                      name="arrow"
-                      className="!h-4.5 !w-4.5 transition-transform group-hover:translate-x-1"
+                      <option value="">
+                        {isSelectedWilayahFull
+                          ? '-- Semua Jabatan di Wilayah Ini Sudah Terisi --'
+                          : '-- Pilih Jabatan Resmi --'}
+                      </option>
+                      {jabatanList.map((j) => {
+                        const isTaken = Boolean(selectedWilayahId) && occupiedJabatanSet.has(String(j.id))
+                        return (
+                          <option key={j.id} value={j.id} disabled={isTaken}>
+                            {j.nama_jabatan}{isTaken ? ' (Sudah Terisi)' : ''}
+                          </option>
+                        )
+                      })}
+                    </select>
+
+                    {selectedWilayahId && occupiedJabatanSet.size > 0 && !isSelectedWilayahFull && (
+                      <p className="mt-1.5 text-[11px] font-medium text-[#3a080c]">
+                        Kuota wilayah terpilih: {occupiedJabatanSet.size} dari {totalJabatanCount} jabatan sudah terisi
+                        (termasuk pendaftar yang masih menunggu verifikasi).
+                      </p>
+                    )}
+
+                    {errorJabatan && (
+                      <p className="mt-1 text-xs text-amber-700">
+                        Catatan: Menampilkan 17 jabatan standar resmi organisasi. ({errorJabatan})
+                      </p>
+                    )}
+                    {errors.jabatan_id && (
+                      <p className="mt-1 text-xs font-medium text-red-600">{errors.jabatan_id}</p>
+                    )}
+                  </div>
+                </section>
+
+                {/* ── BAGIAN 4: DOKUMEN PEMOHON (FOTO DIRI & KTP) ── */}
+                <section
+                  id="field-foto_diri"
+                  className="rounded-2xl border border-[#d4af37]/35 bg-white p-5 text-slate-800 shadow-xl sm:p-7"
+                  aria-labelledby="section-4-heading"
+                >
+                  <div className="mb-5 flex items-center gap-3 border-b border-slate-200 pb-4">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#3a080c] text-xs font-bold text-[#d4af37]">
+                      4
+                    </span>
+                    <div>
+                      <h2 id="section-4-heading" className="text-base font-bold text-[#3a080c]">
+                        Dokumen Pemohon
+                      </h2>
+                      <p className="text-xs text-slate-500">
+                        Unggah pasfoto diri dan foto kartu identitas (JPG atau PNG, maks 5 MB per file)
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="grid gap-6 sm:grid-cols-2">
+                    {/* Foto Diri */}
+                    <PhotoUploadField
+                      label="Foto Diri"
+                      description="Pasfoto formal / foto diri terbaru yang jelas menghadap depan."
+                      file={fotoDiri}
+                      onFileSelect={(f) => {
+                        setFotoDiri(f)
+                        if (errors.foto_diri) {
+                          setErrors((prev) => {
+                            const update = { ...prev }
+                            delete update.foto_diri
+                            return update
+                          })
+                        }
+                      }}
+                      error={errors.foto_diri}
                     />
-                  </>
+
+                    {/* Foto KTP (Privat) */}
+                    <div id="field-foto_ktp">
+                      <PhotoUploadField
+                        label="Foto KTP Asli"
+                        description="Foto e-KTP tampak jelas dan tidak terpotong. Disimpan secara privat."
+                        isPrivate={true}
+                        file={fotoKtp}
+                        onFileSelect={(f) => {
+                          setFotoKtp(f)
+                          if (errors.foto_ktp) {
+                            setErrors((prev) => {
+                              const update = { ...prev }
+                              delete update.foto_ktp
+                              return update
+                            })
+                          }
+                        }}
+                        error={errors.foto_ktp}
+                      />
+                    </div>
+                  </div>
+                </section>
+
+                {/* ── BAGIAN 5: PERNYATAAN PEMOHON ── */}
+                <section
+                  id="field-pernyataan_disetujui"
+                  className="rounded-2xl border border-[#d4af37]/35 bg-white p-5 text-slate-800 shadow-xl sm:p-7"
+                  aria-labelledby="section-5-heading"
+                >
+                  <div className="mb-5 flex items-center gap-3 border-b border-slate-200 pb-4">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#3a080c] text-xs font-bold text-[#d4af37]">
+                      5
+                    </span>
+                    <div>
+                      <h2 id="section-5-heading" className="text-base font-bold text-[#3a080c]">
+                        Pernyataan Kesediaan Calon Pengurus
+                      </h2>
+                      <p className="text-xs text-slate-500">
+                        Ikatan Persaudaraan Lima Lima Lima
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Teks Pernyataan Lengkap */}
+                  <div className="space-y-3 rounded-xl border border-[#d4af37]/40 bg-[#fdfaf2] p-4 text-xs leading-relaxed text-slate-700 sm:p-5">
+                    <p className="font-semibold text-[#3a080c]">
+                      Dengan ini saya menyatakan bersedia dan berkomitmen untuk menjadi Pengurus Ikatan Persaudaraan Lima Lima Lima dengan ketentuan sebagai berikut:
+                    </p>
+                    <ol className="list-decimal space-y-2 pl-4 text-slate-700">
+                      <li>
+                        <strong className="text-[#3a080c]">Struktur DPSS:</strong> Bersedia membentuk, menyusun, dan mengelola struktur kepengurusan secara aktif dan bertanggung jawab hingga tingkat DPSS (Dewan Pimpinan Sektor Satuan / Desa / Kelurahan).
+                      </li>
+                      <li>
+                        <strong className="text-[#3a080c]">Anggota Binaan & KUB:</strong> Bersedia menghimpun anggota binaan dan membentuk Kelompok Usaha Bersama (KUB) dengan jumlah 10 sampai dengan 20 orang anggota per kelompok di wilayah kepengurusan masing-masing.
+                      </li>
+                      <li>
+                        <strong className="text-[#3a080c]">Akses Pemasaran / Pasar:</strong> Bersedia membuka akses pemasaran, memperluas jejaring kerja sama, dan menjadi jembatan pasar bagi produk-produk dan komoditas usaha yang dihasilkan oleh anggota binaan.
+                      </li>
+                      <li>
+                        <strong className="text-[#3a080c]">Modal Usaha & Pembinaan:</strong> Bersedia menyalurkan bantuan/modal usaha serta melaksanakan program pembinaan, pendampingan usaha, dan pengawasan secara berkelanjutan demi kesejahteraan bersama.
+                      </li>
+                    </ol>
+                  </div>
+
+                  {/* Checkbox Persetujuan */}
+                  <div className="mt-4">
+                    <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 transition hover:border-[#d4af37]">
+                      <input
+                        type="checkbox"
+                        checked={values.pernyataan_disetujui}
+                        onChange={(e) => {
+                          setValues((prev) => ({ ...prev, pernyataan_disetujui: e.target.checked }))
+                          if (errors.pernyataan_disetujui) {
+                            setErrors((prev) => {
+                              const update = { ...prev }
+                              delete update.pernyataan_disetujui
+                              return update
+                            })
+                          }
+                        }}
+                        className="mt-0.5 h-4.5 w-4.5 rounded accent-[#3a080c]"
+                      />
+                      <span className="text-xs font-medium leading-snug text-slate-800">
+                        Saya telah membaca, memahami, dan menyetujui seluruh ketentuan pernyataan di atas secara sadar tanpa paksaan dari pihak mana pun.
+                      </span>
+                    </label>
+                    {errors.pernyataan_disetujui && (
+                      <p className="mt-1 text-xs font-medium text-red-600">{errors.pernyataan_disetujui}</p>
+                    )}
+                  </div>
+                </section>
+
+                {/* ── BAGIAN 6: TANDA TANGAN DIGITAL ── */}
+                <section
+                  id="field-tanda_tangan"
+                  className="rounded-2xl border border-[#d4af37]/35 bg-white p-5 text-slate-800 shadow-xl sm:p-7"
+                  aria-labelledby="section-6-heading"
+                >
+                  <div className="mb-5 flex items-center gap-3 border-b border-slate-200 pb-4">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#3a080c] text-xs font-bold text-[#d4af37]">
+                      6
+                    </span>
+                    <div>
+                      <h2 id="section-6-heading" className="text-base font-bold text-[#3a080c]">
+                        Tanda Tangan Digital
+                      </h2>
+                      <p className="text-xs text-slate-500">
+                        Bubuhkan tanda tangan asli Anda pada area kanvas di bawah ini
+                      </p>
+                    </div>
+                  </div>
+
+                  <SignatureCanvas
+                    ref={signatureRef}
+                    onChange={(file) => {
+                      setTandaTangan(file)
+                      if (errors.tanda_tangan) {
+                        setErrors((prev) => {
+                          const update = { ...prev }
+                          delete update.tanda_tangan
+                          return update
+                        })
+                      }
+                    }}
+                  />
+
+                  {errors.tanda_tangan && (
+                    <p className="mt-2 text-xs font-medium text-red-600">{errors.tanda_tangan}</p>
+                  )}
+                </section>
+
+                {/* Pemberitahuan jika seluruh daerah dan jabatan sudah terisi penuh */}
+                {isAllFormasiFull && (
+                  <div
+                    role="alert"
+                    className="rounded-xl border border-amber-400/50 bg-amber-950/70 p-4 text-xs text-amber-100"
+                  >
+                    <div className="flex items-start gap-2.5">
+                      <Icon name="info" className="mt-0.5 shrink-0 !h-4 !w-4 text-amber-300" />
+                      <div>
+                        <p className="font-semibold text-amber-50">Seluruh Formasi Sudah Penuh</p>
+                        <p className="mt-0.5 leading-5 text-amber-100/90">
+                          Seluruh daerah dan jabatan pada tingkat kepengurusan ini sudah terisi penuh. Pengiriman formulir
+                          pendaftaran baru sementara dinonaktifkan.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
                 )}
-              </button>
-            </div>
-          </form>
-        )}
-      </main>
+
+                {/* Error Message Alert jika submit gagal */}
+                {submitError && (
+                  <div className="rounded-xl border border-red-400/50 bg-red-950/80 p-4 text-xs text-red-100">
+                    <div className="flex items-start gap-2.5">
+                      <Icon name="close" className="mt-0.5 shrink-0 !h-4 !w-4 text-red-300" />
+                      <div>
+                        <p className="font-semibold text-white">Gagal Mengirim Berkas</p>
+                        <p className="mt-0.5 leading-5 text-red-100/90">{submitError}</p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* ── TOMBOL AKSI: KIRIM BERKAS & KELUAR ── */}
+                <div className="flex flex-col-reverse items-center justify-between gap-4 pt-2 sm:flex-row">
+                  <button
+                    type="button"
+                    onClick={onBack}
+                    disabled={isSubmitting}
+                    className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-[#d4af37]/40 bg-[#3a080c] px-6 text-sm font-semibold text-[#f0d77a] transition hover:border-[#d4af37] hover:bg-[#541016] sm:w-auto"
+                  >
+                    <Icon name="arrow" className="!h-4 !w-4 rotate-180" />
+                    KELUAR
+                  </button>
+
+                  <button
+                    type="submit"
+                    disabled={isSubmitting || isAllFormasiFull || isSelectedWilayahFull}
+                    className="group relative flex min-h-13 w-full items-center justify-center gap-3 overflow-hidden rounded-xl border border-[#f0d77a]/70 bg-gradient-to-r from-[#d4af37] to-[#f0d77a] px-8 text-base font-extrabold text-[#3a080c] shadow-lg shadow-black/30 transition-all hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+                  >
+                    {isSubmitting ? (
+                      <>
+                        <svg
+                          className="h-5 w-5 animate-spin text-[#3a080c]"
+                          xmlns="http://www.w3.org/2000/svg"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                        >
+                          <circle
+                            className="opacity-25"
+                            cx="12"
+                            cy="12"
+                            r="10"
+                            stroke="currentColor"
+                            strokeWidth="4"
+                          />
+                          <path
+                            className="opacity-75"
+                            fill="currentColor"
+                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                          />
+                        </svg>
+                        <span>MENGIRIM BERKAS...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Icon name="file" className="!h-5 !w-5" />
+                        <span>KIRIM BERKAS</span>
+                        <Icon
+                          name="arrow"
+                          className="!h-4.5 !w-4.5 transition-transform group-hover:translate-x-1"
+                        />
+                      </>
+                    )}
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </main>
+      </div>
 
       {/* ── Footer ── */}
-      <footer className="relative z-10 border-t border-[#35414f] bg-[#101820] px-4 py-5 text-center text-xs text-[#808492]">
+      <footer className="border-t border-[#d4af37]/20 bg-[#240407] px-4 py-5 text-center text-xs text-[#e8dcc6]/70">
         <span>© 2025 Ikatan Persaudaraan Lima Lima Lima. Sistem Pendaftaran Pengurus.</span>
       </footer>
     </div>
