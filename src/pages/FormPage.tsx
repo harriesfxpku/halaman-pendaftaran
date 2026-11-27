@@ -496,7 +496,7 @@ export function FormPage({ onBack }: FormPageProps) {
   }
 
   return (
-    <div className="min-h-screen bg-[#3a080c] font-sans text-[#f8f4ec] selection:bg-[#d4af37] selection:text-[#3a080c]">
+    <div className="min-h-screen overflow-x-hidden bg-[#3a080c] font-sans text-[#f8f4ec] selection:bg-[#d4af37] selection:text-[#3a080c]">
       {/* ── Sticky Header ── */}
       <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[#d4af37]/25 bg-[#240407]/95 px-4 py-3 backdrop-blur-md sm:px-8">
         <div className="flex items-center gap-3">
@@ -524,10 +524,10 @@ export function FormPage({ onBack }: FormPageProps) {
       </header>
 
       {/* ── Split-Screen (PC) / Stacked Layout (Mobile) ── */}
-      <div className="mx-auto flex w-full max-w-[1440px] flex-col lg:flex-row lg:items-start">
-        {/* Panel Kiri / Atas: Visual & Informasi Organisasi */}
-        <aside className="w-full shrink-0 border-b border-[#d4af37]/25 bg-[#3a080c] lg:sticky lg:top-[61px] lg:max-h-[calc(100vh-61px)] lg:w-[44%] lg:overflow-y-auto lg:border-b-0 lg:border-r lg:border-[#d4af37]/25 xl:w-[42%]">
-          <InfoPanel compact />
+      <div className="flex w-full flex-col lg:flex-row lg:items-stretch">
+        {/* Panel Kiri / Atas: Visual Full-Bleed tanpa teks duplikat */}
+        <aside className="w-full shrink-0 border-b border-[#d4af37]/25 bg-[#3a080c] lg:sticky lg:top-[61px] lg:max-h-[calc(100vh-61px)] lg:w-[45%] lg:overflow-y-auto lg:border-b-0 lg:border-r lg:border-[#d4af37]/25 xl:w-[44%]">
+          <InfoPanel />
         </aside>
 
         {/* Panel Kanan / Bawah: Area Formulir Pendaftaran */}

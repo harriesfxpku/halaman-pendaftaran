@@ -8,7 +8,7 @@ interface LandingPageProps {
 
 export function LandingPage({ onDaftar }: LandingPageProps) {
   return (
-    <div className="min-h-screen bg-[#3a080c] font-sans text-[#f8f4ec] selection:bg-[#d4af37] selection:text-[#3a080c]">
+    <div className="min-h-screen overflow-x-hidden bg-[#3a080c] font-sans text-[#f8f4ec] selection:bg-[#d4af37] selection:text-[#3a080c]">
       {/* ── Header ── */}
       <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[#d4af37]/25 bg-[#240407]/95 px-4 py-3.5 backdrop-blur-md sm:px-8">
         <div className="flex items-center gap-3">
@@ -32,15 +32,15 @@ export function LandingPage({ onDaftar }: LandingPageProps) {
         </button>
       </header>
 
-      {/* ── Main Content ── */}
-      <main className="mx-auto max-w-6xl">
+      {/* ── Main Content: Full-Bleed Visual + CTA ── */}
+      <main className="w-full">
         <InfoPanel
           ctaSlot={
-            <div className="flex flex-col items-center gap-3 rounded-2xl border border-[#d4af37]/35 bg-[#240407]/85 p-5 text-center sm:flex-row sm:justify-between sm:text-left">
+            <div className="mx-auto flex max-w-4xl flex-col items-center gap-3 rounded-2xl border border-[#d4af37]/35 bg-[#240407]/90 p-5 text-center shadow-xl sm:flex-row sm:justify-between sm:text-left">
               <div>
-                <h3 className="text-sm font-bold text-white sm:text-base">
+                <h2 className="text-sm font-bold text-white sm:text-base">
                   Formulir Permohonan Pengurus Periode 2025–2030
-                </h3>
+                </h2>
                 <p className="mt-0.5 text-xs text-[#e8dcc6]/85">
                   Pendaftaran terbuka untuk umum · Berbasis online · Tanpa biaya pendaftaran
                 </p>
