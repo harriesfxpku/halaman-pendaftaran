@@ -5,6 +5,8 @@ import { SignatureCanvas, SignatureCanvasHandle } from '../components/SignatureC
 import {
   getMasterJabatan,
   getWilayahByParent,
+  getOccupiedSlotsByWilayahIds,
+  checkSlotAvailability,
   submitPendaftaran,
   MasterJabatanItem,
   WilayahItem,
@@ -84,6 +86,10 @@ export function FormPage({ onBack }: FormPageProps) {
   const [errorKecamatan, setErrorKecamatan] = useState<string | null>(null)
   const [errorDesa, setErrorDesa] = useState<string | null>(null)
 
+  // Kuota slot terisi per wilayah_id -> array jabatan_id
+  const [occupiedSlotsByWilayah, setOccupiedSlotsByWilayah] = useState<Record<string, string[]>>({})
+  const [loadingQuota, setLoadingQuota] = useState(false)
+
   // Submission & Validation states
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -119,6 +125,16 @@ export function FormPage({ onBack }: FormPageProps) {
     }
   }
 
+  const refreshOccupiedSlots = async (wilayahIds: (number | string)[]) => {
+    if (wilayahIds.length === 0) return
+    setLoadingQuota(true)
+    const res = await getOccupiedSlotsByWilayahIds(wilayahIds)
+    setLoadingQuota(false)
+    if (!res.error) {
+      setOccupiedSlotsByWilayah((prev) => ({ ...prev, ...res.data }))
+    }
+  }
+
   const loadProvinsi = async () => {
     setLoadingProvinsi(true)
     setErrorProvinsi(null)
@@ -128,6 +144,9 @@ export function FormPage({ onBack }: FormPageProps) {
       setErrorProvinsi(res.error)
     } else {
       setProvinsiList(res.data)
+      if (res.data.length > 0) {
+        refreshOccupiedSlots(res.data.map((p) => p.id))
+      }
     }
   }
 
@@ -154,6 +173,9 @@ export function FormPage({ onBack }: FormPageProps) {
         setErrorKabupaten(res.error)
       } else {
         setKabupatenList(res.data)
+        if (res.data.length > 0) {
+          refreshOccupiedSlots(res.data.map((k) => k.id))
+        }
       }
     }
     loadKabupaten()
@@ -180,6 +202,9 @@ export function FormPage({ onBack }: FormPageProps) {
         setErrorKecamatan(res.error)
       } else {
         setKecamatanList(res.data)
+        if (res.data.length > 0) {
+          refreshOccupiedSlots(res.data.map((kc) => kc.id))
+        }
       }
     }
     loadKecamatan()
@@ -204,6 +229,9 @@ export function FormPage({ onBack }: FormPageProps) {
         setErrorDesa(res.error)
       } else {
         setDesaList(res.data)
+        if (res.data.length > 0) {
+          refreshOccupiedSlots(res.data.map((d) => d.id))
+        }
       }
     }
     loadDesa()
@@ -218,6 +246,46 @@ export function FormPage({ onBack }: FormPageProps) {
     if (tingkat_pengurus === 'DPSS') return desa_id
     return ''
   }
+
+  const selectedWilayahId = getSelectedWilayahId()
+  const totalJabatanCount = jabatanList.length
+
+  const getOccupiedSet = (wilayahId: string | number): Set<string> => {
+    if (!wilayahId) return new Set()
+    return new Set(occupiedSlotsByWilayah[String(wilayahId)] || [])
+  }
+
+  const isWilayahFull = (wilayahId: string | number): boolean => {
+    if (!wilayahId || totalJabatanCount === 0) return false
+    return getOccupiedSet(wilayahId).size >= totalJabatanCount
+  }
+
+  const occupiedJabatanSet = getOccupiedSet(selectedWilayahId)
+  const isSelectedWilayahFull = Boolean(selectedWilayahId) && isWilayahFull(selectedWilayahId)
+
+  const isAllFormasiFull = (() => {
+    if (totalJabatanCount === 0) return false
+    if (values.tingkat_pengurus === 'DPD') {
+      return provinsiList.length > 0 && provinsiList.every((p) => isWilayahFull(p.id))
+    }
+    if (values.tingkat_pengurus === 'DPC') {
+      return Boolean(values.provinsi_id) && kabupatenList.length > 0 && kabupatenList.every((k) => isWilayahFull(k.id))
+    }
+    if (values.tingkat_pengurus === 'DPS') {
+      return Boolean(values.kabupaten_id) && kecamatanList.length > 0 && kecamatanList.every((kc) => isWilayahFull(kc.id))
+    }
+    if (values.tingkat_pengurus === 'DPSS') {
+      return Boolean(values.kecamatan_id) && desaList.length > 0 && desaList.every((d) => isWilayahFull(d.id))
+    }
+    return false
+  })()
+
+  // Kosongkan jabatan_id jika ternyata jabatan tersebut sudah terisi pada wilayah terpilih
+  useEffect(() => {
+    if (values.jabatan_id && occupiedJabatanSet.has(String(values.jabatan_id))) {
+      setValues((prev) => ({ ...prev, jabatan_id: '' }))
+    }
+  }, [selectedWilayahId, occupiedSlotsByWilayah])
 
   // Handle input teks umum
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -375,7 +443,24 @@ export function FormPage({ onBack }: FormPageProps) {
       return
     }
 
+    if (isAllFormasiFull || isSelectedWilayahFull) {
+      setSubmitError('Seluruh formasi jabatan pada wilayah ini sudah penuh. Pendaftaran baru tidak dapat dikirim.')
+      return
+    }
+
     setIsSubmitting(true)
+
+    // Validasi ulang ketersediaan slot tepat sebelum pengiriman / INSERT
+    const slotCheck = await checkSlotAvailability(lastWilayahId, values.jabatan_id)
+    if (!slotCheck.available) {
+      await refreshOccupiedSlots([lastWilayahId])
+      setValues((prev) => ({ ...prev, jabatan_id: '' }))
+      setIsSubmitting(false)
+      setSubmitError(
+        'Maaf, posisi jabatan pada wilayah tersebut baru saja terisi oleh pendaftar lain. Silakan pilih jabatan atau wilayah lain yang masih tersedia.'
+      )
+      return
+    }
 
     // Susun FormData (multipart/form-data) dengan mempertahankan nama field
     const formData = new FormData()
@@ -738,11 +823,14 @@ export function FormPage({ onBack }: FormPageProps) {
                     }`}
                   >
                     <option value="">-- Pilih Provinsi --</option>
-                    {provinsiList.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.nama}
-                      </option>
-                    ))}
+                    {provinsiList.map((p) => {
+                      const full = values.tingkat_pengurus === 'DPD' && isWilayahFull(p.id)
+                      return (
+                        <option key={p.id} value={p.id} disabled={full}>
+                          {p.nama}{full ? ' (Formasi Penuh)' : ''}
+                        </option>
+                      )
+                    })}
                   </select>
                   {errorProvinsi && (
                     <p className="mt-1 text-xs text-amber-400">
@@ -776,11 +864,14 @@ export function FormPage({ onBack }: FormPageProps) {
                       <option value="">
                         {!values.provinsi_id ? '-- Pilih Provinsi terlebih dahulu --' : '-- Pilih Kabupaten / Kota --'}
                       </option>
-                      {kabupatenList.map((k) => (
-                        <option key={k.id} value={k.id}>
-                          {k.nama}
-                        </option>
-                      ))}
+                      {kabupatenList.map((k) => {
+                        const full = values.tingkat_pengurus === 'DPC' && isWilayahFull(k.id)
+                        return (
+                          <option key={k.id} value={k.id} disabled={full}>
+                            {k.nama}{full ? ' (Formasi Penuh)' : ''}
+                          </option>
+                        )
+                      })}
                     </select>
                     {errorKabupaten && <p className="mt-1 text-xs text-amber-400">{errorKabupaten}</p>}
                     {errors.kabupaten_id && <p className="mt-1 text-xs text-red-400">{errors.kabupaten_id}</p>}
@@ -813,11 +904,14 @@ export function FormPage({ onBack }: FormPageProps) {
                           ? '-- Pilih Kabupaten terlebih dahulu --'
                           : '-- Pilih Kecamatan --'}
                       </option>
-                      {kecamatanList.map((kc) => (
-                        <option key={kc.id} value={kc.id}>
-                          {kc.nama}
-                        </option>
-                      ))}
+                      {kecamatanList.map((kc) => {
+                        const full = values.tingkat_pengurus === 'DPS' && isWilayahFull(kc.id)
+                        return (
+                          <option key={kc.id} value={kc.id} disabled={full}>
+                            {kc.nama}{full ? ' (Formasi Penuh)' : ''}
+                          </option>
+                        )
+                      })}
                     </select>
                     {errorKecamatan && <p className="mt-1 text-xs text-amber-400">{errorKecamatan}</p>}
                     {errors.kecamatan_id && <p className="mt-1 text-xs text-red-400">{errors.kecamatan_id}</p>}
@@ -850,11 +944,14 @@ export function FormPage({ onBack }: FormPageProps) {
                           ? '-- Pilih Kecamatan terlebih dahulu --'
                           : '-- Pilih Desa / Kelurahan --'}
                       </option>
-                      {desaList.map((d) => (
-                        <option key={d.id} value={d.id}>
-                          {d.nama}
-                        </option>
-                      ))}
+                      {desaList.map((d) => {
+                        const full = values.tingkat_pengurus === 'DPSS' && isWilayahFull(d.id)
+                        return (
+                          <option key={d.id} value={d.id} disabled={full}>
+                            {d.nama}{full ? ' (Formasi Penuh)' : ''}
+                          </option>
+                        )
+                      })}
                     </select>
                     {errorDesa && <p className="mt-1 text-xs text-amber-400">{errorDesa}</p>}
                     {errors.desa_id && <p className="mt-1 text-xs text-red-400">{errors.desa_id}</p>}
@@ -888,8 +985,10 @@ export function FormPage({ onBack }: FormPageProps) {
                   <label htmlFor="select-jabatan" className="text-xs font-medium text-[#f0f0f2]">
                     Posisi / Jabatan <span className="text-[#60d5e8]">*</span>
                   </label>
-                  {loadingJabatan && (
-                    <span className="text-[11px] text-[#66bfff] animate-pulse">Memuat master jabatan...</span>
+                  {(loadingJabatan || loadingQuota) && (
+                    <span className="text-[11px] text-[#66bfff] animate-pulse">
+                      {loadingJabatan ? 'Memuat master jabatan...' : 'Memeriksa ketersediaan kuota...'}
+                    </span>
                   )}
                 </div>
 
@@ -898,18 +997,30 @@ export function FormPage({ onBack }: FormPageProps) {
                   name="jabatan_id"
                   value={values.jabatan_id}
                   onChange={handleInputChange}
-                  disabled={loadingJabatan}
-                  className={`mt-1.5 min-h-11 w-full rounded-lg border bg-[#222428] px-3.5 text-sm text-[#dedee3] focus:border-[#66bfff] focus:outline-none focus:ring-1 focus:ring-[#66bfff] ${
+                  disabled={loadingJabatan || isSelectedWilayahFull || isAllFormasiFull}
+                  className={`mt-1.5 min-h-11 w-full rounded-lg border bg-[#222428] px-3.5 text-sm text-[#dedee3] disabled:cursor-not-allowed disabled:opacity-50 focus:border-[#66bfff] focus:outline-none focus:ring-1 focus:ring-[#66bfff] ${
                     errors.jabatan_id ? 'border-red-500/70' : 'border-[#35414f]'
                   }`}
                 >
-                  <option value="">-- Pilih Jabatan Resmi --</option>
-                  {jabatanList.map((j) => (
-                    <option key={j.id} value={j.id}>
-                      {j.nama_jabatan}
-                    </option>
-                  ))}
+                  <option value="">
+                    {isSelectedWilayahFull ? '-- Semua Jabatan di Wilayah Ini Sudah Terisi --' : '-- Pilih Jabatan Resmi --'}
+                  </option>
+                  {jabatanList.map((j) => {
+                    const isTaken = Boolean(selectedWilayahId) && occupiedJabatanSet.has(String(j.id))
+                    return (
+                      <option key={j.id} value={j.id} disabled={isTaken}>
+                        {j.nama_jabatan}{isTaken ? ' (Sudah Terisi)' : ''}
+                      </option>
+                    )
+                  })}
                 </select>
+
+                {selectedWilayahId && occupiedJabatanSet.size > 0 && !isSelectedWilayahFull && (
+                  <p className="mt-1.5 text-[11px] text-[#73c7f2]">
+                    Kuota wilayah terpilih: {occupiedJabatanSet.size} dari {totalJabatanCount} jabatan sudah terisi
+                    (termasuk pendaftar yang masih menunggu verifikasi).
+                  </p>
+                )}
 
                 {errorJabatan && (
                   <p className="mt-1 text-xs text-amber-400">
@@ -1090,6 +1201,25 @@ export function FormPage({ onBack }: FormPageProps) {
               )}
             </section>
 
+            {/* Pemberitahuan jika seluruh daerah dan jabatan sudah terisi penuh */}
+            {isAllFormasiFull && (
+              <div
+                role="alert"
+                className="rounded-xl border border-amber-500/50 bg-amber-500/10 p-4 text-xs text-amber-200"
+              >
+                <div className="flex items-start gap-2.5">
+                  <Icon name="info" className="mt-0.5 shrink-0 !h-4 !w-4 text-amber-400" />
+                  <div>
+                    <p className="font-semibold text-amber-100">Seluruh Formasi Sudah Penuh</p>
+                    <p className="mt-0.5 leading-5 text-amber-200/90">
+                      Seluruh daerah dan jabatan pada tingkat kepengurusan ini sudah terisi penuh. Pengiriman formulir
+                      pendaftaran baru sementara dinonaktifkan.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* Error Message Alert jika submit gagal */}
             {submitError && (
               <div className="rounded-xl border border-red-500/40 bg-red-500/10 p-4 text-xs text-red-300">
@@ -1117,7 +1247,7 @@ export function FormPage({ onBack }: FormPageProps) {
 
               <button
                 type="submit"
-                disabled={isSubmitting}
+                disabled={isSubmitting || isAllFormasiFull || isSelectedWilayahFull}
                 className="group relative flex min-h-13 w-full items-center justify-center gap-3 overflow-hidden rounded-xl border border-[#1685d4] bg-[#0078d4] px-8 text-base font-bold text-white shadow-lg shadow-[#0078d4]/30 transition-all hover:bg-[#1685d4] hover:shadow-[#0078d4]/50 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
               >
                 {isSubmitting ? (

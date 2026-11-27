@@ -173,6 +173,94 @@ export interface SubmitResponse {
 }
 
 /**
+ * Mengambil daftar jabatan_id yang sudah terisi di tabel public.struktur_pengurus
+ * untuk sekumpulan wilayah_id (semua status pendaftar langsung mengunci kuota).
+ */
+export async function getOccupiedSlotsByWilayahIds(
+  wilayahIds: (number | string)[]
+): Promise<{ data: Record<string, string[]>; error: string | null }> {
+  const numericIds = Array.from(
+    new Set(
+      wilayahIds
+        .map((id) => Number(id))
+        .filter((id) => Number.isFinite(id) && id > 0)
+    )
+  )
+
+  if (numericIds.length === 0) {
+    return { data: {}, error: null }
+  }
+
+  try {
+    const resultMap: Record<string, Set<string>> = {}
+    const chunkSize = 500
+
+    for (let i = 0; i < numericIds.length; i += chunkSize) {
+      const chunk = numericIds.slice(i, i + chunkSize)
+      const { data, error } = await supabase
+        .from('struktur_pengurus')
+        .select('wilayah_id, jabatan_id')
+        .in('wilayah_id', chunk)
+
+      if (error) {
+        console.warn('Gagal memuat kuota struktur_pengurus:', error.message)
+        return { data: {}, error: error.message }
+      }
+
+      for (const row of data || []) {
+        if (row.wilayah_id == null || row.jabatan_id == null) continue
+        const wKey = String(row.wilayah_id)
+        const jKey = String(row.jabatan_id)
+        if (!resultMap[wKey]) resultMap[wKey] = new Set<string>()
+        resultMap[wKey].add(jKey)
+      }
+    }
+
+    const serialized: Record<string, string[]> = {}
+    for (const [k, setVal] of Object.entries(resultMap)) {
+      serialized[k] = Array.from(setVal)
+    }
+    return { data: serialized, error: null }
+  } catch (err: any) {
+    console.warn('Exception saat getOccupiedSlotsByWilayahIds:', err)
+    return { data: {}, error: err?.message || 'Gagal memeriksa kuota jabatan.' }
+  }
+}
+
+/**
+ * Validasi ulang ketersediaan slot (wilayah_id + jabatan_id) tepat sebelum pengiriman / INSERT.
+ */
+export async function checkSlotAvailability(
+  wilayahId: number | string,
+  jabatanId: number | string
+): Promise<{ available: boolean; error: string | null }> {
+  const wId = Number(wilayahId)
+  const jId = Number(jabatanId)
+  if (!Number.isFinite(wId) || !Number.isFinite(jId)) {
+    return { available: false, error: 'Wilayah atau jabatan tidak valid.' }
+  }
+
+  try {
+    const { data, error } = await supabase
+      .from('struktur_pengurus')
+      .select('id')
+      .eq('wilayah_id', wId)
+      .eq('jabatan_id', jId)
+      .limit(1)
+
+    if (error) {
+      console.warn('Gagal validasi ulang slot:', error.message)
+      return { available: true, error: error.message }
+    }
+
+    return { available: !data || data.length === 0, error: null }
+  } catch (err: any) {
+    console.warn('Exception saat checkSlotAvailability:', err)
+    return { available: true, error: err?.message || null }
+  }
+}
+
+/**
  * Mengirim formulir pendaftaran ke Edge Function `daftar-calon-pengurus`
  * menggunakan multipart/form-data.
  */
