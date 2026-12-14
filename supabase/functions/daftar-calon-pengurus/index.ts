@@ -1,6 +1,104 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.0'
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from 'https://esm.sh/pdf-lib@1.17.1'
 
+interface MasterJabatanItem {
+  id: number | string
+  nama_jabatan: string
+  urutan?: number
+  status_aktif?: boolean
+}
+
+type TingkatPengurus = 'DPD' | 'DPC' | 'DPS' | 'DPSS'
+
+const DPSS_JABATAN: {
+  nama_jabatan: string
+  alias_master: string[]
+}[] = [
+  { nama_jabatan: 'KETUA', alias_master: ['KETUA'] },
+  { nama_jabatan: 'SEKRETARIS', alias_master: ['SEKRETARIS'] },
+  { nama_jabatan: 'BENDAHARA', alias_master: ['BENDAHARA'] },
+  {
+    nama_jabatan: 'KOORDINATOR KEL. USAHA',
+    alias_master: [
+      'KOORDINATOR KEL. USAHA',
+      'KOORDINATOR KEL USAHA',
+      'KOORDINATOR KELOMPOK USAHA',
+      'KA. SEKSI USAHA',
+    ],
+  },
+  {
+    nama_jabatan: 'OPERATOR KOMPUTER',
+    alias_master: ['OPERATOR KOMPUTER', 'KA. SEKSI IT', 'KEPALA SEKSI IT'],
+  },
+  {
+    nama_jabatan: 'SATGAS',
+    alias_master: ['SATGAS', 'KA. SEKSI SATGAS', 'KEPALA SEKSI SATGAS'],
+  },
+  { nama_jabatan: 'OB', alias_master: ['OB'] },
+]
+
+function normalizeKey(value: unknown): string {
+  return String(value || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '')
+}
+
+function normalizeTingkatPengurus(value: unknown): TingkatPengurus | null {
+  const level = normalizeKey(value)
+  if (level === 'DPD' || level.includes('PROV')) return 'DPD'
+  if (level === 'DPC' || level.includes('KAB') || level.includes('KOTA')) return 'DPC'
+  if (level === 'DPSS' || level === 'DPSM' || level.includes('DESA') || level.includes('KEL')) {
+    return 'DPSS'
+  }
+  if (level === 'DPS' || level.includes('KEC')) return 'DPS'
+  return null
+}
+
+function getJabatanByTingkat(
+  masterJabatan: MasterJabatanItem[],
+  level: unknown,
+): MasterJabatanItem[] {
+  if (normalizeTingkatPengurus(level) !== 'DPSS') return masterJabatan
+
+  const usedIds = new Set<string>()
+  const mapped: (MasterJabatanItem | null)[] = DPSS_JABATAN.map(
+    (definition, index) => {
+      const role = definition.alias_master
+        .map((alias) =>
+          masterJabatan.find(
+            (item) => normalizeKey(item.nama_jabatan) === normalizeKey(alias),
+          ),
+        )
+        .find((item) => item && !usedIds.has(String(item.id)))
+      if (!role) return null
+
+      usedIds.add(String(role.id))
+      return {
+        ...role,
+        nama_jabatan: definition.nama_jabatan,
+        urutan: index + 1,
+      }
+    },
+  )
+
+  const available = mapped.filter(
+    (item): item is MasterJabatanItem => item !== null,
+  )
+  return available.length === DPSS_JABATAN.length ? available : []
+}
+
+function getJabatanDisplayName(name: unknown, level: unknown): string {
+  const rawName = String(name || '').trim()
+  if (normalizeTingkatPengurus(level) !== 'DPSS') return rawName
+
+  const normalizedName = normalizeKey(rawName)
+  return (
+    DPSS_JABATAN.find((definition) =>
+      definition.alias_master.some(
+        (alias) => normalizeKey(alias) === normalizedName,
+      ),
+    )?.nama_jabatan || rawName
+  )
+}
+
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -392,7 +490,8 @@ Deno.serve(async (req) => {
     const nik = cleanText(formData.get('nik'))
     const noHp = cleanText(formData.get('no_hp'))
     const usaha = cleanText(formData.get('usaha'))
-    const tingkatPengurus = cleanText(formData.get('tingkat_pengurus'))
+    const tingkatPengurusInput = cleanText(formData.get('tingkat_pengurus'))
+    const tingkatPengurus = normalizeTingkatPengurus(tingkatPengurusInput)
     const wilayahId = Number(formData.get('wilayah_id'))
     const jabatanId = Number(formData.get('jabatan_id'))
     const pernyataanDisetujui = String(formData.get('pernyataan_disetujui') ?? '').toLowerCase() === 'true'
@@ -401,15 +500,22 @@ Deno.serve(async (req) => {
     const fotoKtpFile = formData.get('foto_ktp')
     const tandaTanganFile = formData.get('tanda_tangan')
 
+    if (!tingkatPengurus) {
+      return jsonResponse({
+        success: false,
+        message: 'Tingkat kepengurusan harus DPD, DPC, DPS, atau DPSS.',
+      }, 400)
+    }
+
     if (
       !namaLengkap ||
       !alamat ||
       !nik ||
       !noHp ||
       !usaha ||
-      !tingkatPengurus ||
       !Number.isFinite(wilayahId) ||
-      !Number.isFinite(jabatanId) ||
+      !Number.isInteger(jabatanId) ||
+      jabatanId <= 0 ||
       !pernyataanDisetujui ||
       !(fotoDiriFile instanceof File) ||
       !(fotoKtpFile instanceof File) ||
@@ -442,28 +548,88 @@ Deno.serve(async (req) => {
 
     const supabase = createClient(supabaseUrl, serviceRoleKey)
 
-    // Ambil nama jabatan
-    const { data: jabatanRow } = await supabase
+    // Keep database IDs unchanged; DPSS labels are mapped from the legacy master rows.
+    const { data: masterJabatanRows, error: masterJabatanError } = await supabase
       .from('master_jabatan')
-      .select('nama_jabatan')
-      .eq('id', jabatanId)
-      .maybeSingle()
+      .select('*')
+    if (masterJabatanError) {
+      return jsonResponse({
+        success: false,
+        message: `Gagal memvalidasi master jabatan: ${masterJabatanError.message}`,
+      }, 500)
+    }
 
-    const jabatanTeks = cleanText(jabatanRow?.nama_jabatan) || `Jabatan #${jabatanId}`
+    const masterJabatan: MasterJabatanItem[] = (masterJabatanRows ?? [])
+      .filter((row: any) => row.status_aktif !== false)
+      .map((row: any, index: number) => ({
+        id: row.id,
+        nama_jabatan: String(
+          row.nama_jabatan ?? row.nama ?? row.name ?? `Jabatan #${row.id}`,
+        ).trim(),
+        urutan: typeof row.urutan === 'number' ? row.urutan : index + 1,
+        status_aktif: row.status_aktif ?? true,
+      }))
+    const jabatanRow = masterJabatan.find(
+      (row) => String(row.id) === String(jabatanId),
+    )
+    if (!jabatanRow) {
+      return jsonResponse({
+        success: false,
+        message: 'Jabatan yang dipilih tidak tersedia atau sudah tidak aktif.',
+      }, 400)
+    }
+
+    if (tingkatPengurus === 'DPSS') {
+      const jabatanDpss = getJabatanByTingkat(masterJabatan, tingkatPengurus)
+      if (jabatanDpss.length !== 7) {
+        return jsonResponse({
+          success: false,
+          message: 'Konfigurasi tujuh jabatan DPSS belum lengkap pada master jabatan.',
+        }, 500)
+      }
+      if (!jabatanDpss.some((jabatan) => String(jabatan.id) === String(jabatanId))) {
+        return jsonResponse({
+          success: false,
+          message: 'Jabatan yang dipilih tidak termasuk dalam tujuh jabatan DPSS.',
+        }, 400)
+      }
+    }
+
+    const jabatanTeks =
+      getJabatanDisplayName(jabatanRow.nama_jabatan, tingkatPengurus) ||
+      `Jabatan #${jabatanId}`
 
     // Telusuri hierarki wilayah ke atas melalui parent_id
     const wilayahChain: WilayahRow[] = []
     let currentWilayahId: number | null = wilayahId
     for (let hop = 0; hop < 5 && currentWilayahId !== null; hop++) {
-      const { data: wRow } = await supabase
+      const { data: wRow, error: wilayahError } = await supabase
         .from('wilayah')
         .select('id, nama_wilayah, tingkat, parent_id, kode_wilayah')
         .eq('id', currentWilayahId)
         .maybeSingle()
 
+      if (wilayahError) {
+        return jsonResponse({
+          success: false,
+          message: `Gagal memvalidasi wilayah pendaftaran: ${wilayahError.message}`,
+        }, 500)
+      }
       if (!wRow) break
       wilayahChain.push(wRow as WilayahRow)
       currentWilayahId = wRow.parent_id ?? null
+    }
+    if (wilayahChain.length === 0) {
+      return jsonResponse({
+        success: false,
+        message: 'Wilayah pendaftaran tidak ditemukan.',
+      }, 400)
+    }
+    if (normalizeTingkatPengurus(wilayahChain[0].tingkat) !== tingkatPengurus) {
+      return jsonResponse({
+        success: false,
+        message: 'Tingkat kepengurusan tidak sesuai dengan tingkat wilayah yang dipilih.',
+      }, 400)
     }
 
     const wilayahTeks = wilayahChain.map(formatSingleWilayah).filter(Boolean).join(', ')

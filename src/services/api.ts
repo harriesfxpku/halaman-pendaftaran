@@ -1,11 +1,6 @@
 import { supabase, supabaseUrl, supabaseAnonKey } from '../supabaseClient'
-
-export interface MasterJabatanItem {
-  id: number | string
-  nama_jabatan: string
-  urutan?: number
-  status_aktif?: boolean
-}
+import type { MasterJabatanItem } from './jabatanConfig'
+export { DAFTAR_JABATAN_RESMI, type MasterJabatanItem } from './jabatanConfig'
 
 export interface WilayahItem {
   id: number | string
@@ -14,27 +9,6 @@ export interface WilayahItem {
   tingkat?: string
   kode_wilayah?: string
 }
-
-// 17 Jabatan resmi Ikatan Persaudaraan Lima Lima Lima (sebagai referensi resmi & fallback)
-export const DAFTAR_JABATAN_RESMI = [
-  'DEWAN PENGAWAS',
-  'KETUA',
-  'SEKRETARIS',
-  'BENDAHARA',
-  'KA. SEKSI KESEKRETARIATAN',
-  'KA. SEKSI HUKUM & HAM',
-  'KA. SEKSI KEUANGAN',
-  'KA. SEKSI OKK',
-  'KA. SEKSI SATGAS',
-  'KA. SEKSI USAHA',
-  'KA. SEKSI IT',
-  'KA. SEKSI KEMITRAAN',
-  'KA. SEKSI SOSIAL',
-  'KA. SEKSI SENI & BUDAYA',
-  'KA. SEKSI KOMINFO',
-  'KA. SEKSI TENAGA KERJA',
-  'OB',
-]
 
 /**
  * Mengambil daftar master jabatan dari Supabase

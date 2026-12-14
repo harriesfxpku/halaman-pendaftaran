@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect, useMemo, useRef } from 'react'
 import { Icon } from '../components/Icon'
 import { InfoPanel } from '../components/InfoPanel'
 import { PhotoUploadField } from '../components/PhotoUploadField'
@@ -13,6 +13,7 @@ import {
   WilayahItem,
   DAFTAR_JABATAN_RESMI,
 } from '../services/api'
+import { getJabatanByTingkat } from '../services/jabatanConfig'
 import { isSupabaseConfigured } from '../supabaseClient'
 
 interface FormPageProps {
@@ -249,11 +250,24 @@ export function FormPage({ onBack }: FormPageProps) {
   }
 
   const selectedWilayahId = getSelectedWilayahId()
-  const totalJabatanCount = jabatanList.length
+  const jabatanListForLevel = useMemo(
+    () => getJabatanByTingkat(jabatanList, values.tingkat_pengurus),
+    [jabatanList, values.tingkat_pengurus],
+  )
+  const allowedJabatanIds = new Set(
+    jabatanListForLevel.map((jabatan) => String(jabatan.id)),
+  )
+  const totalJabatanCount = jabatanListForLevel.length
+  const invalidDpssJabatanConfig =
+    values.tingkat_pengurus === 'DPSS' && totalJabatanCount !== 7
 
   const getOccupiedSet = (wilayahId: string | number): Set<string> => {
     if (!wilayahId) return new Set()
-    return new Set(occupiedSlotsByWilayah[String(wilayahId)] || [])
+    return new Set(
+      (occupiedSlotsByWilayah[String(wilayahId)] || []).filter((id) =>
+        allowedJabatanIds.has(String(id)),
+      ),
+    )
   }
 
   const isWilayahFull = (wilayahId: string | number): boolean => {
@@ -283,10 +297,14 @@ export function FormPage({ onBack }: FormPageProps) {
 
   // Kosongkan jabatan_id jika ternyata jabatan tersebut sudah terisi pada wilayah terpilih
   useEffect(() => {
-    if (values.jabatan_id && occupiedJabatanSet.has(String(values.jabatan_id))) {
+    if (
+      values.jabatan_id &&
+      (!allowedJabatanIds.has(String(values.jabatan_id)) ||
+        occupiedJabatanSet.has(String(values.jabatan_id)))
+    ) {
       setValues((prev) => ({ ...prev, jabatan_id: '' }))
     }
-  }, [selectedWilayahId, occupiedSlotsByWilayah])
+  }, [values.jabatan_id, selectedWilayahId, occupiedSlotsByWilayah, jabatanListForLevel])
 
   // Handle input teks umum
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -1018,7 +1036,12 @@ export function FormPage({ onBack }: FormPageProps) {
                       name="jabatan_id"
                       value={values.jabatan_id}
                       onChange={handleInputChange}
-                      disabled={loadingJabatan || isSelectedWilayahFull || isAllFormasiFull}
+                      disabled={
+                        loadingJabatan ||
+                        invalidDpssJabatanConfig ||
+                        isSelectedWilayahFull ||
+                        isAllFormasiFull
+                      }
                       className={`mt-1.5 min-h-11 w-full rounded-lg border bg-slate-50/70 px-3.5 text-sm text-slate-900 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:opacity-60 focus:border-[#d4af37] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#d4af37]/30 ${
                         errors.jabatan_id ? 'border-red-500' : 'border-slate-300'
                       }`}
@@ -1028,7 +1051,7 @@ export function FormPage({ onBack }: FormPageProps) {
                           ? '-- Semua Jabatan di Wilayah Ini Sudah Terisi --'
                           : '-- Pilih Jabatan Resmi --'}
                       </option>
-                      {jabatanList.map((j) => {
+                      {jabatanListForLevel.map((j) => {
                         const isTaken = Boolean(selectedWilayahId) && occupiedJabatanSet.has(String(j.id))
                         return (
                           <option key={j.id} value={j.id} disabled={isTaken}>
@@ -1045,9 +1068,14 @@ export function FormPage({ onBack }: FormPageProps) {
                       </p>
                     )}
 
+                    {invalidDpssJabatanConfig && (
+                      <p role="alert" className="mt-1 text-xs font-medium text-red-600">
+                        Master jabatan DPSS belum lengkap. Pastikan tujuh posisi desa/kelurahan tersedia di database.
+                      </p>
+                    )}
                     {errorJabatan && (
                       <p className="mt-1 text-xs text-amber-700">
-                        Catatan: Menampilkan 17 jabatan standar resmi organisasi. ({errorJabatan})
+                        Catatan: Menampilkan daftar jabatan cadangan. ({errorJabatan})
                       </p>
                     )}
                     {errors.jabatan_id && (
