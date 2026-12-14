@@ -54,13 +54,12 @@ git push -u origin main
 1. Masuk ke dashboard **[hostless.cloud](https://hostless.cloud)**.
 2. Pilih **Add New Project** / **Deploy from Git**.
 3. Hubungkan akun GitHub Anda dan pilih repositori `pendaftaran-pengurus-555`.
-4. Konfigurasikan **Build & Output Settings**:
-   - **Framework Preset**: `Vite` (atau `Other`)
-   - **Root Directory**: `./`
-   - **Build Command**: `npm run build`
-   - **Output Directory**: `dist`
-   - **Install Command**: `npm install`
-5. Tambahkan **Environment Variables** pada menu Settings proyek di `hostless.cloud`:
+4. Pastikan **Root Directory** menunjuk ke folder `pendaftaran-pengurus-555` (atau `./` jika repository hanya berisi proyek ini).
+5. Untuk mode Docker, gunakan `Dockerfile` di root proyek. Dockerfile memakai Node.js 22, menjalankan `npm ci` dan `npm run build`, lalu menjalankan server produksi pada port Hostless.
+   - Jangan set `npm run build` sebagai perintah `RUN` pada image yang bukan Node.js.
+   - Atur `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY` sebagai build arguments agar tersedia saat Vite membangun aplikasi.
+6. Untuk mode static hosting, pilih preset Node.js/Vite agar `npm` tersedia pada tahap build, dengan **Build Command** `npm run build` dan **Output Directory** `dist`. Static hosting tidak memerlukan start command.
+7. Tambahkan **Environment Variables** pada menu Settings proyek di `hostless.cloud`:
 
 | Nama Variabel | Nilai | Catatan |
 |---|---|---|
@@ -70,8 +69,8 @@ git push -u origin main
 > [!WARNING]
 > Jangan pernah memasukkan key berawalan `sb_secret_` atau `service_role` ke Environment Variables di frontend hosting. Gunakan selalu **anon / publishable public key**.
 
-6. Klik **Deploy**.
-7. Setelah proses build selesai, aplikasi akan aktif dengan URL publik (misal: `https://pendaftaran-pengurus-555.hostless.app`).
+8. Klik **Deploy**.
+9. Setelah proses build selesai, aplikasi akan aktif dengan URL publik (misal: `https://pendaftaran-pengurus-555.hostless.app`).
 
 ---
 
